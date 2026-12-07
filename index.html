@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Petualangan Angka · Belajar Bersama Lala</title>
+    <meta
+      name="description"
+      content="Aplikasi edukasi matematika ramah anak berbahasa Indonesia bersama Lala. Belajar tambah, kurang, kali, dan bagi secara santai tanpa batas waktu."
+    />
+    <meta name="theme-color" content="#2563EB" />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('petualangan-angka:theme-pref:v1');
+          var palette = localStorage.getItem('petualangan-angka:palette:v1');
+          if (palette !== 'hutan' && palette !== 'laut' && palette !== 'angkasa') {
+            palette = 'langit';
+          }
+          var hour = new Date().getHours();
+          var isNight = pref === 'night' || (pref !== 'day' && (hour >= 18 || hour < 6));
+          document.documentElement.dataset.theme = isNight ? 'night' : 'day';
+          document.documentElement.dataset.palette = palette;
+          var isDarkSurface = isNight || palette === 'angkasa';
+          document.documentElement.style.colorScheme = isDarkSurface ? 'dark' : 'light';
+          var metaColors = {
+            langit: isNight ? '#0E1A30' : '#2563EB',
+            hutan: isNight ? '#0B1E18' : '#15803D',
+            laut: isNight ? '#081C2B' : '#0284C7',
+            angkasa: isNight ? '#0A0D24' : '#13173A',
+          };
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', metaColors[palette] || '#2563EB');
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Angka Lala" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Petualangan Angka · Belajar Bersama Lala" />
+    <meta
+      property="og:description"
+      content="Aplikasi edukasi matematika ramah anak berbahasa Indonesia bersama Lala. Belajar tambah, kurang, kali, dan bagi secara santai tanpa batas waktu."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzBeEYUBg7M9pm9Pob2n8QqBjmgJMUVOW6l9AfuIOxjZDpiPcKMoL7rdaD0-EqdHkSQpg/exec";
+          var APP_NAME = "Petualangan Angka";
+          var STORAGE_KEY = "app_visit_counted_" + APP_NAME;
+          if (sessionStorage.getItem(STORAGE_KEY)) return;
+          sessionStorage.setItem(STORAGE_KEY, "1");
+          fetch(WEB_APP_URL + "?app=" + encodeURIComponent(APP_NAME) + "&t=" + Date.now(), {
+            mode: "no-cors",
+            keepalive: true
+          }).catch(() => {});
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#EEF4FD] text-[#1E2B48] antialiased selection:bg-[#DCE6FA] selection:text-[#1E2B48]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

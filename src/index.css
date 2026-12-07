@@ -1,0 +1,1695 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", "Quicksand", ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+  --font-display: "Nunito", "Quicksand", ui-rounded, system-ui, sans-serif;
+
+  --color-canvas: #EEF4FD;
+  --color-ink: #1E2B48;
+  --color-ink-muted: #5B6B84;
+  --color-primary: #3B66F5;
+  --color-primary-dark: #2B54DC;
+  --color-primary-soft: #F2F6FF;
+  --color-primary-tint: #DCE6FA;
+  --color-warm-soft: #FCF4E3;
+  --color-warm-tint: #FEF6DC;
+  --color-ochre: #9A6316;
+  --color-ochre-dark: #825210;
+  --color-mint-soft: #ECFDF5;
+  --color-mint-pale: #EFFAF3;
+  --color-mint-tint: #D1FAE5;
+  --color-success-solid: #15803D;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #EEF4FD;
+    color: #1E2B48;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #EEF4FD;
+    background-image: radial-gradient(rgba(147, 179, 232, 0.42) 1.35px, transparent 1.35px);
+    background-size: 20px 20px;
+    background-position: 0 0;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes lala-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes lala-celebrate-pop {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  35% {
+    transform: translateY(-11px) scale(1.045);
+  }
+  65% {
+    transform: translateY(-3px) scale(1.01);
+  }
+}
+
+@keyframes star-twinkle {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--confetti-drift, 16px), 105vh, 0) rotate(540deg);
+  }
+}
+
+@keyframes lala-hop {
+  0% {
+    transform: translateY(0px) scale(1);
+  }
+  45% {
+    transform: translateY(-10px) scale(1.08);
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes item-pop {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes soft-aid-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(245, 158, 11, 0);
+  }
+}
+
+@keyframes sticker-pop-joy {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  28% {
+    transform: scale(1.26) rotate(-9deg) translateY(-5px);
+  }
+  56% {
+    transform: scale(1.18) rotate(8deg) translateY(-3px);
+  }
+  80% {
+    transform: scale(1.06) rotate(-3deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes sticker-gentle-wiggle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-7deg);
+  }
+  55% {
+    transform: rotate(7deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes sticker-sparkle-float {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translateY(4px);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.15) translateY(-4px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.8) translateY(-14px);
+  }
+}
+
+@keyframes sticker-stick-slap {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(0, -28px, 0) scale(1.58) rotate(-14deg);
+    filter: drop-shadow(0 18px 18px rgba(15, 23, 42, 0.28));
+  }
+  44% {
+    opacity: 1;
+    transform: translate3d(0, 3px, 0) scale(0.86) rotate(4deg);
+    filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.16));
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.08) rotate(-2deg);
+    filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.18));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(var(--sticker-tilt, -2deg));
+    filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.14));
+  }
+}
+
+@keyframes sticker-press-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  38% {
+    opacity: 0.85;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes sticker-burst-ray {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.45) rotate(0deg);
+  }
+  28% {
+    opacity: 1;
+    transform: translate3d(calc(var(--burst-x, 22px) * 0.55), calc(var(--burst-y, -22px) * 0.55), 0) scale(1.15) rotate(12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--burst-x, 22px), var(--burst-y, -22px), 0) scale(0.75) rotate(28deg);
+  }
+}
+
+@keyframes answer-star-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.25) rotate(0deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translate3d(calc(var(--star-dx, 48px) * 0.65), calc(var(--star-dy, -48px) * 0.65), 0) scale(1.22) rotate(calc(var(--star-rot, 30deg) * 0.5));
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(var(--star-dx, 48px), var(--star-dy, -48px), 0) scale(1) rotate(var(--star-rot, 30deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--star-dx, 48px) * 1.12), calc(var(--star-dy, -48px) * 1.12 - 10px), 0) scale(0.35) rotate(calc(var(--star-rot, 30deg) * 1.35));
+  }
+}
+
+@keyframes answer-burst-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55);
+  }
+  55% {
+    opacity: 0.65;
+    transform: scale(1.12);
+    box-shadow: 0 0 18px 4px rgba(52, 211, 153, 0.32);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.26);
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0);
+  }
+}
+
+@keyframes answer-correct-pop {
+  0% {
+    transform: scale(0.96);
+  }
+  45% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes firework-spark {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.3);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(calc(var(--fw-dx, 32px) * 0.45), calc(var(--fw-dy, -32px) * 0.45), 0) scale(1.15);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(var(--fw-dx, 32px), var(--fw-dy, -32px), 0) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--fw-dx, 32px) * 1.15), calc(var(--fw-dy, -32px) * 1.15 + 14px), 0) scale(0.25);
+  }
+}
+
+@keyframes firework-core-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  24% {
+    opacity: 0.95;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes level-badge-pop {
+  0% {
+    transform: scale(0.86);
+  }
+  42% {
+    transform: scale(1.12);
+  }
+  72% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-lala-float {
+  animation: lala-float 3.8s ease-in-out infinite;
+}
+
+.animate-lala-celebrate {
+  animation: lala-celebrate-pop 1.35s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle 2.2s ease-in-out infinite;
+}
+
+.animate-confetti-fall {
+  animation: confetti-fall var(--confetti-duration, 2.2s) cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.animate-lala-hop {
+  animation: lala-hop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-item-pop {
+  animation: item-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-soft-aid-pulse {
+  animation: soft-aid-pulse 1.75s ease-in-out infinite;
+}
+
+.animate-sticker-pop-joy {
+  animation: sticker-pop-joy 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-sticker-gentle-wiggle {
+  animation: sticker-gentle-wiggle 0.42s ease-in-out;
+}
+
+.animate-sticker-sparkle-float {
+  animation: sticker-sparkle-float 0.78s ease-out forwards;
+}
+
+.animate-sticker-stick-slap {
+  animation: sticker-stick-slap 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sticker-press-ring {
+  animation: sticker-press-ring 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+
+.animate-sticker-burst-ray {
+  animation: sticker-burst-ray 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+.animate-answer-star-burst {
+  animation: answer-star-burst 0.74s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-answer-burst-ring {
+  animation: answer-burst-ring 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-answer-correct-pop {
+  animation: answer-correct-pop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-firework-spark {
+  animation: firework-spark var(--fw-dur, 1.05s) cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-firework-core-flash {
+  animation: firework-core-flash 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-level-badge-pop {
+  animation: level-badge-pop 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Badge Prestasi di Profil Lala: efek hover animasi lembut & glossy sheen */
+@keyframes badge-emblem-hover {
+  0% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  38% {
+    transform: translateY(-4px) scale(1.13) rotate(-6deg);
+  }
+  70% {
+    transform: translateY(-2px) scale(1.09) rotate(4deg);
+  }
+  100% {
+    transform: translateY(-3px) scale(1.1) rotate(0deg);
+  }
+}
+
+.achievement-badge-card {
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease;
+  will-change: transform;
+}
+
+.achievement-badge-card:hover,
+.achievement-badge-card:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -8px rgba(30, 43, 72, 0.18);
+}
+
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .achievement-badge-card:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .achievement-badge-card:focus-visible {
+  box-shadow: 0 12px 24px -8px rgba(4, 10, 24, 0.56);
+}
+
+.achievement-badge-emblem {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.achievement-badge-card:hover .achievement-badge-emblem,
+.achievement-badge-card:focus-visible .achievement-badge-emblem {
+  animation: badge-emblem-hover 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.achievement-badge-sheen {
+  transform: translateX(-140%) skewX(-22deg);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.achievement-badge-card:hover .achievement-badge-sheen,
+.achievement-badge-card:focus-visible .achievement-badge-sheen {
+  transform: translateX(180%) skewX(-22deg);
+}
+
+.achievement-badge-spark {
+  opacity: 0;
+  transform: scale(0.45) translateY(4px) rotate(-14deg);
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.achievement-badge-card:hover .achievement-badge-spark,
+.achievement-badge-card:focus-visible .achievement-badge-spark {
+  opacity: 1;
+  transform: scale(1.08) translateY(-2px) rotate(12deg);
+}
+
+/* Buku Stiker Digital: tekstur kertas lembut siang & malam */
+.sticker-book-paper {
+  background-color: #FFFDF7;
+  background-image: radial-gradient(rgba(180, 148, 96, 0.16) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .sticker-book-paper {
+  background-color: #162544;
+  background-image: radial-gradient(rgba(168, 200, 248, 0.11) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.sticker-diecut-rim {
+  box-shadow:
+    0 0 0 3px #FFFFFF,
+    0 5px 12px rgba(30, 43, 72, 0.14);
+}
+
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .sticker-diecut-rim {
+  box-shadow:
+    0 0 0 3px #D9E5FA,
+    0 6px 16px rgba(4, 10, 24, 0.48);
+}
+
+/* Swatch Tema Warna: gradien harmonis & ramah mata di Mode Siang maupun Malam */
+.theme-swatch-langit {
+  background: linear-gradient(135deg, #2563EB 0%, #3B82F6 52%, #60A5FA 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 10px -4px rgba(37, 99, 235, 0.42);
+}
+.theme-swatch-hutan {
+  background: linear-gradient(135deg, #15803D 0%, #16A34A 54%, #34D399 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 10px -4px rgba(21, 128, 61, 0.42);
+}
+.theme-swatch-laut {
+  background: linear-gradient(135deg, #0369A1 0%, #0284C7 54%, #38BDF8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 4px 10px -4px rgba(2, 132, 199, 0.42);
+}
+.theme-swatch-angkasa {
+  background: linear-gradient(135deg, #312E81 0%, #4F46E5 56%, #7C3AED 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 10px -4px rgba(79, 70, 229, 0.45);
+}
+
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .theme-swatch-langit {
+  background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 55%, #3B82F6 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 14px -6px rgba(4, 10, 24, 0.65);
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .theme-swatch-hutan {
+  background: linear-gradient(135deg, #14532D 0%, #15803D 55%, #10B981 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 14px -6px rgba(4, 10, 24, 0.65);
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .theme-swatch-laut {
+  background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 55%, #0EA5E9 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 14px -6px rgba(4, 10, 24, 0.65);
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .theme-swatch-angkasa {
+  background: linear-gradient(135deg, #1E1B4B 0%, #4338CA 55%, #6D28D9 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 14px -6px rgba(4, 10, 24, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-lala-float,
+  .animate-lala-celebrate,
+  .animate-star-twinkle,
+  .animate-confetti-fall,
+  .animate-lala-hop,
+  .animate-item-pop,
+  .animate-soft-aid-pulse,
+  .animate-sticker-pop-joy,
+  .animate-sticker-gentle-wiggle,
+  .animate-sticker-sparkle-float,
+  .animate-sticker-stick-slap,
+  .animate-sticker-press-ring,
+  .animate-sticker-burst-ray,
+  .animate-answer-star-burst,
+  .animate-answer-burst-ring,
+  .animate-answer-correct-pop,
+  .animate-firework-spark,
+  .animate-firework-core-flash,
+  .animate-level-badge-pop,
+  .achievement-badge-card:hover .achievement-badge-emblem,
+  .achievement-badge-card:focus-visible .achievement-badge-emblem {
+    animation: none !important;
+  }
+  .achievement-badge-card:hover,
+  .achievement-badge-card:focus-visible {
+    transform: none !important;
+  }
+  .achievement-badge-sheen {
+    display: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ============================================================================
+   MODE MALAM (OTOMATIS SETELAH 18:00 - 06:00) & DASAR PERMUKAAN GELAP
+   Palet biru tua tenang + teks lembut ramah mata anak menjelang tidur.
+   Tidak mengubah gambar maskot Lala (/images/lala.png).
+   ============================================================================ */
+
+html,
+body {
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition:
+    background-color 0.32s ease,
+    border-color 0.32s ease,
+    color 0.28s ease,
+    box-shadow 0.32s ease,
+    fill 0.28s ease,
+    stroke 0.28s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transitioning,
+  html.theme-transitioning *,
+  html.theme-transitioning *::before,
+  html.theme-transitioning *::after {
+    transition: none !important;
+  }
+}
+
+:is(html[data-theme="night"], html[data-palette="angkasa"]) {
+  background-color: #0E1A30;
+  color: #E5EDF9;
+  --badge-locked-fill: #22365E;
+  --badge-locked-stroke: #3F5D96;
+}
+
+:is(html[data-theme="night"], html[data-palette="angkasa"]) body {
+  background-color: #0E1A30;
+  background-image:
+    radial-gradient(circle, rgba(168, 200, 248, 0.14) 0.85px, transparent 1.75px),
+    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(36, 66, 122, 0.38), transparent 72%);
+  background-size: 22px 22px, 100% 100%;
+  background-attachment: scroll, fixed;
+  color: #E5EDF9;
+}
+
+/* Permukaan kartu & panel putih -> biru tua lembut */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-white {
+  background-color: #162544;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-white\/95,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-white\/90 {
+  background-color: rgba(22, 37, 68, 0.94);
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-white\/80,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-white\/75 {
+  background-color: rgba(24, 41, 74, 0.86);
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#F8FBFF\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#F7FAFF\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FFFDF8\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#F8FAFC\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#F8FAFC\]\/80,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#F1F5F9\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-slate-50,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-slate-100 {
+  background-color: #1B2D52;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#F5F3FF\] {
+  background-color: #252252;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#CBD5E1\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-slate-200 {
+  background-color: #2B426E;
+}
+
+/* Permukaan biru pastel -> biru malam tenang */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#EEF4FD\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#EFF6FF\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#EFF4FF\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#F2F6FF\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#F3F7FF\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#F4F7FE\] {
+  background-color: #1B2E56;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#DCE6FA\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#DBEAFE\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#E0E7FF\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#E2ECFC\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#E7F0FF\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#E8F0FE\] {
+  background-color: #243C6E;
+}
+
+/* Permukaan krem / oranye lembut -> biru-amber hangat seperti lampu tidur */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FCF4E3\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FCF4E3\]\/65,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FCF4E3\]\/70,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#F3E2BE\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FEF6DC\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FEF6DC\]\/60,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FEF3C7\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FEF3C7\]\/80,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FEF9C3\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FEF9C3\]\/80,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FEFCE8\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FFF7ED\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FFF3E6\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FFF9EB\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FFFBEB\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FFFBF2\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FFFBF5\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FFFDF7\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FFEDD5\] {
+  background-color: #262947;
+}
+
+/* Permukaan hijau mint lembut -> biru-hijau malam tenang */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#EFFAF3\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#EFFAF3\]\/60,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#EFFAF3\]\/85,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#ECFDF5\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#F0FDF4\] {
+  background-color: #122E3B;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#DCFCE7\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#D1FAE5\] {
+  background-color: #183E4A;
+}
+
+/* Permukaan merah muda / peringatan lembut */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FFF1F2\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#FEF2F2\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-red-50 {
+  background-color: #331F36;
+}
+
+/* Tombol gelap solid di modal agar tetap jelas di atas kartu malam */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .bg-\[\#1E2B48\] {
+  background-color: #3B66F5;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#334155\]:hover {
+  background-color: #2B54DC;
+}
+
+/* Teks utama gelap -> putih-biru lembut (tidak menyilaukan mata) */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#1E2B48\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#0F172A\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-slate-900,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-slate-800 {
+  color: #E6EEF9;
+}
+
+/* Teks sekunder -> biru keabuan lembut */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#5B6B84\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#64748B\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#475569\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-slate-600,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-slate-500 {
+  color: #A5B8D8;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-slate-400 {
+  color: #7E95BD;
+}
+
+/* Teks aksen biru di atas latar malam */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#3B66F5\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#2B54DC\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#1E3A8A\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#1D4ED8\] {
+  color: #93B8FF;
+}
+
+/* Teks aksen hijau di atas latar malam */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#14532D\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#15803D\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#15803D\]\/75,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#166534\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#166534\]\/85 {
+  color: #86EFAC;
+}
+
+/* Teks aksen kuning-amber / oker di atas latar malam */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#5C3D0E\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#9A6316\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#8A5E14\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#7A4D0E\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#7A5620\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#92400E\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#9A3412\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#A16207\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#A16207\]\/75,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#A8751A\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#B45309\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#B88218\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#C2410C\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#EA580C\] {
+  color: #FCD34D;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#6D28D9\] {
+  color: #C4B5FD;
+}
+
+/* Teks aksen merah lembut di atas latar malam */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#B91C1C\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-\[\#BE123C\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-red-700 {
+  color: #FDA4AF;
+}
+
+/* Jaga teks putih tetap cerah dan terbaca di tombol utama berwarna solid */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .text-white {
+  color: #F8FAFC;
+}
+
+/* Garis tepi (border) lembut bernuansa malam */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#D7E2F0\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#DCE6FA\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#DCE6F5\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#C9D8F6\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#CFE0FB\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#D4E2FA\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#E2ECFC\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#E5EEFC\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#E6EEF8\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#EEF4FD\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#E2E8F0\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-slate-200 {
+  border-color: #2B426E;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#93C5FD\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#93B4F7\] {
+  border-color: #466BB2;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#D4B06A\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#E7DAB8\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#E9DCB9\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#EDD8AD\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#F0DFB8\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#F3E6C8\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#F4ECDC\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#E6CE82\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#FDE68A\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#FED7AA\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#FDBA74\] {
+  border-color: #5C4E3A;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#A7DFC0\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#CBEED9\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#D1EFE0\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#BBE7CE\],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#86EFAC\] {
+  border-color: #275C5A;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-red-200 {
+  border-color: #7A3548;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .border-\[\#C4B5FD\] {
+  border-color: #5B4B9A;
+}
+
+/* Bayangan kartu 3D disesuaikan agar halus & menyatu di latar malam */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) [class*="shadow-[0_6px_0_0_#"] {
+  box-shadow: 0 6px 0 0 #091224;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) [class*="shadow-[0_5px_0_0_#"] {
+  box-shadow: 0 5px 0 0 #091224;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) [class*="shadow-[0_4px_0_0_#BFDBFE"],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) [class*="shadow-[0_4px_0_0_#FED7AA"],
+:is(html[data-theme="night"], html[data-palette="angkasa"]) [class*="shadow-[0_4px_0_0_#BBF7D0"] {
+  box-shadow: 0 4px 0 0 #0B152A;
+}
+
+/* Interaksi hover halus pada Mode Malam */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#EFF6FF\]:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#DBEAFE\]:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#E7F0FF\]:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#F2F6FF\]:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#F7FAFF\]:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-slate-50:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-white:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-white\/90:hover {
+  background-color: #243C6E;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#FEF6DC\]:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#FEF3C7\]:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#FFFBF2\]:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#FFEDD5\]:hover {
+  background-color: #34375C;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#DCFCE7\]:hover,
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-\[\#EFFAF3\]\/60:hover {
+  background-color: #1D4B58;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:bg-red-50:hover {
+  background-color: #42253E;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:border-red-300:hover {
+  border-color: #9F445C;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:text-\[\#1E2B48\]:hover {
+  color: #F1F5FD;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:text-\[\#3B66F5\]:hover {
+  color: #93B8FF;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:text-\[\#9A6316\]:hover {
+  color: #FCD34D;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:text-\[\#15803D\]:hover {
+  color: #86EFAC;
+}
+:is(html[data-theme="night"], html[data-palette="angkasa"]) .hover\:text-red-700:hover {
+  color: #FDA4AF;
+}
+
+/* Ring offset fokus keyboard disesuaikan dengan latar biru tua */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) * {
+  --tw-ring-offset-color: #0E1A30;
+}
+
+/* Bayangan lembut di belakang gambar Lala agar menyatu mulus di langit malam / ruang angkasa */
+:is(html[data-theme="night"], html[data-palette="angkasa"]) img[src^="/images/lala.png"] {
+  filter: drop-shadow(0 12px 22px rgba(4, 10, 24, 0.5));
+}
+
+/* ============================================================================
+   TEMA WARNA 1: HUTAN HIJAU (Siang & Malam)
+   Nuansa dedaunan segar, teduh, dan bersahabat dengan mata anak.
+   ============================================================================ */
+
+html[data-palette="hutan"]:not([data-theme="night"]) {
+  background-color: #EBF7EE;
+  color: #153322;
+}
+
+html[data-palette="hutan"]:not([data-theme="night"]) body {
+  background-color: #EBF7EE;
+  background-image:
+    radial-gradient(rgba(74, 168, 114, 0.34) 1.35px, transparent 1.35px),
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(167, 243, 208, 0.42), transparent 72%);
+  background-size: 20px 20px, 100% 100%;
+  background-attachment: scroll, fixed;
+  color: #153322;
+}
+
+html[data-palette="hutan"]:not([data-theme="night"]) .text-\[\#1E2B48\] {
+  color: #153322;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .text-\[\#5B6B84\],
+html[data-palette="hutan"]:not([data-theme="night"]) .text-\[\#64748B\] {
+  color: #466955;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .bg-\[\#3B66F5\] {
+  background-color: #15803D;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .hover\:bg-\[\#2B54DC\]:hover {
+  background-color: #166534;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .text-\[\#3B66F5\],
+html[data-palette="hutan"]:not([data-theme="night"]) .text-\[\#2B54DC\],
+html[data-palette="hutan"]:not([data-theme="night"]) .text-\[\#1E3A8A\],
+html[data-palette="hutan"]:not([data-theme="night"]) .text-\[\#1D4ED8\] {
+  color: #15803D;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .hover\:text-\[\#3B66F5\]:hover {
+  color: #15803D;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .border-\[\#3B66F5\] {
+  border-color: #15803D;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .hover\:border-\[\#3B66F5\]:hover,
+html[data-palette="hutan"]:not([data-theme="night"]) .hover\:border-\[\#93B4F7\]:hover {
+  border-color: #4ADE80;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .bg-\[\#EEF4FD\],
+html[data-palette="hutan"]:not([data-theme="night"]) .bg-\[\#EFF4FF\],
+html[data-palette="hutan"]:not([data-theme="night"]) .bg-\[\#EFF6FF\],
+html[data-palette="hutan"]:not([data-theme="night"]) .bg-\[\#F2F6FF\],
+html[data-palette="hutan"]:not([data-theme="night"]) .bg-\[\#F3F7FF\],
+html[data-palette="hutan"]:not([data-theme="night"]) .bg-\[\#F7FAFF\],
+html[data-palette="hutan"]:not([data-theme="night"]) .bg-\[\#F8FBFF\] {
+  background-color: #ECF8F0;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .bg-\[\#DCE6FA\],
+html[data-palette="hutan"]:not([data-theme="night"]) .bg-\[\#E2ECFC\] {
+  background-color: #D2EEDD;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .border-\[\#D7E2F0\],
+html[data-palette="hutan"]:not([data-theme="night"]) .border-\[\#DCE6FA\],
+html[data-palette="hutan"]:not([data-theme="night"]) .border-\[\#DCE6F5\],
+html[data-palette="hutan"]:not([data-theme="night"]) .border-\[\#C9D8F6\],
+html[data-palette="hutan"]:not([data-theme="night"]) .border-\[\#E2ECFC\],
+html[data-palette="hutan"]:not([data-theme="night"]) .border-\[\#E5EEFC\],
+html[data-palette="hutan"]:not([data-theme="night"]) .border-\[\#E6EEF8\] {
+  border-color: #C4E4CE;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .border-\[\#93C5FD\],
+html[data-palette="hutan"]:not([data-theme="night"]) .border-\[\#93B4F7\] {
+  border-color: #86EFAC;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) [class*="shadow-[0_6px_0_0_#DCE6FA"] {
+  box-shadow: 0 6px 0 0 #CBEAD6;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) [class*="shadow-[0_5px_0_0_#D8E4FA"] {
+  box-shadow: 0 5px 0 0 #CBEAD6;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) [class*="shadow-[0_4px_0_0_#2449C6"] {
+  box-shadow: 0 4px 0 0 #14532D;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) .hover\:bg-\[\#F2F6FF\]:hover,
+html[data-palette="hutan"]:not([data-theme="night"]) .hover\:bg-\[\#F7FAFF\]:hover,
+html[data-palette="hutan"]:not([data-theme="night"]) .hover\:bg-\[\#DBEAFE\]:hover {
+  background-color: #DCFCE7;
+}
+html[data-palette="hutan"]:not([data-theme="night"]) * {
+  --tw-ring-offset-color: #EBF7EE;
+}
+
+/* Hutan Hijau - Mode Malam (Hutan pinus malam & kunang-kunang lembut) */
+html[data-palette="hutan"][data-theme="night"] {
+  background-color: #0B1E18;
+  color: #E6F5EC;
+  --badge-locked-fill: #1D4538;
+  --badge-locked-stroke: #326E5B;
+}
+html[data-palette="hutan"][data-theme="night"] body {
+  background-color: #0B1E18;
+  background-image:
+    radial-gradient(circle, rgba(134, 239, 172, 0.16) 0.85px, transparent 1.75px),
+    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(22, 101, 52, 0.36), transparent 72%);
+  background-size: 22px 22px, 100% 100%;
+  background-attachment: scroll, fixed;
+  color: #E6F5EC;
+}
+html[data-palette="hutan"][data-theme="night"] .bg-white {
+  background-color: #132D25;
+}
+html[data-palette="hutan"][data-theme="night"] .bg-white\/95,
+html[data-palette="hutan"][data-theme="night"] .bg-white\/90 {
+  background-color: rgba(19, 45, 37, 0.94);
+}
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#F8FBFF\],
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#F7FAFF\],
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#F8FAFC\],
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#F8FAFC\]\/80,
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#F1F5F9\],
+html[data-palette="hutan"][data-theme="night"] .bg-slate-50,
+html[data-palette="hutan"][data-theme="night"] .bg-slate-100,
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#EEF4FD\],
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#EFF4FF\],
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#EFF6FF\],
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#F2F6FF\],
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#F3F7FF\] {
+  background-color: #17372D;
+}
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#DCE6FA\],
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#E2ECFC\] {
+  background-color: #1F4A3D;
+}
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#3B66F5\],
+html[data-palette="hutan"][data-theme="night"] .bg-\[\#1E2B48\] {
+  background-color: #15803D;
+}
+html[data-palette="hutan"][data-theme="night"] .hover\:bg-\[\#2B54DC\]:hover,
+html[data-palette="hutan"][data-theme="night"] .hover\:bg-\[\#334155\]:hover {
+  background-color: #166534;
+}
+html[data-palette="hutan"][data-theme="night"] .text-\[\#3B66F5\],
+html[data-palette="hutan"][data-theme="night"] .text-\[\#2B54DC\],
+html[data-palette="hutan"][data-theme="night"] .text-\[\#1E3A8A\],
+html[data-palette="hutan"][data-theme="night"] .text-\[\#1D4ED8\],
+html[data-palette="hutan"][data-theme="night"] .hover\:text-\[\#3B66F5\]:hover {
+  color: #6EE7B7;
+}
+html[data-palette="hutan"][data-theme="night"] .border-\[\#D7E2F0\],
+html[data-palette="hutan"][data-theme="night"] .border-\[\#DCE6FA\],
+html[data-palette="hutan"][data-theme="night"] .border-\[\#DCE6F5\],
+html[data-palette="hutan"][data-theme="night"] .border-\[\#C9D8F6\],
+html[data-palette="hutan"][data-theme="night"] .border-\[\#E2ECFC\],
+html[data-palette="hutan"][data-theme="night"] .border-\[\#E5EEFC\],
+html[data-palette="hutan"][data-theme="night"] .border-\[\#E6EEF8\] {
+  border-color: #255345;
+}
+html[data-palette="hutan"][data-theme="night"] .border-\[\#3B66F5\],
+html[data-palette="hutan"][data-theme="night"] .border-\[\#93C5FD\],
+html[data-palette="hutan"][data-theme="night"] .border-\[\#93B4F7\] {
+  border-color: #34D399;
+}
+html[data-palette="hutan"][data-theme="night"] .sticker-book-paper {
+  background-color: #132D25;
+  background-image: radial-gradient(rgba(134, 239, 172, 0.12) 1px, transparent 1px);
+}
+html[data-palette="hutan"][data-theme="night"] [class*="shadow-[0_6px_0_0_#"],
+html[data-palette="hutan"][data-theme="night"] [class*="shadow-[0_5px_0_0_#"] {
+  box-shadow: 0 5px 0 0 #071410;
+}
+html[data-palette="hutan"][data-theme="night"] * {
+  --tw-ring-offset-color: #0B1E18;
+}
+
+/* ============================================================================
+   TEMA WARNA 2: LAUT BIRU (Siang & Malam)
+   Nuansa samudra jernih, sejuk, dan ceria seperti tepi pantai.
+   ============================================================================ */
+
+html[data-palette="laut"]:not([data-theme="night"]) {
+  background-color: #E6F6FA;
+  color: #0E2D40;
+}
+
+html[data-palette="laut"]:not([data-theme="night"]) body {
+  background-color: #E6F6FA;
+  background-image:
+    radial-gradient(rgba(14, 165, 233, 0.3) 1.35px, transparent 1.35px),
+    radial-gradient(ellipse 85% 50% at 50% 0%, rgba(186, 230, 253, 0.55), transparent 72%);
+  background-size: 20px 20px, 100% 100%;
+  background-attachment: scroll, fixed;
+  color: #0E2D40;
+}
+
+html[data-palette="laut"]:not([data-theme="night"]) .text-\[\#1E2B48\] {
+  color: #0E2D40;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .text-\[\#5B6B84\],
+html[data-palette="laut"]:not([data-theme="night"]) .text-\[\#64748B\] {
+  color: #3E677D;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .bg-\[\#3B66F5\] {
+  background-color: #0284C7;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .hover\:bg-\[\#2B54DC\]:hover {
+  background-color: #0369A1;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .text-\[\#3B66F5\],
+html[data-palette="laut"]:not([data-theme="night"]) .text-\[\#2B54DC\],
+html[data-palette="laut"]:not([data-theme="night"]) .text-\[\#1E3A8A\],
+html[data-palette="laut"]:not([data-theme="night"]) .text-\[\#1D4ED8\] {
+  color: #0284C7;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .hover\:text-\[\#3B66F5\]:hover {
+  color: #0284C7;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .border-\[\#3B66F5\] {
+  border-color: #0284C7;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .hover\:border-\[\#3B66F5\]:hover,
+html[data-palette="laut"]:not([data-theme="night"]) .hover\:border-\[\#93B4F7\]:hover {
+  border-color: #38BDF8;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .bg-\[\#EEF4FD\],
+html[data-palette="laut"]:not([data-theme="night"]) .bg-\[\#EFF4FF\],
+html[data-palette="laut"]:not([data-theme="night"]) .bg-\[\#EFF6FF\],
+html[data-palette="laut"]:not([data-theme="night"]) .bg-\[\#F2F6FF\],
+html[data-palette="laut"]:not([data-theme="night"]) .bg-\[\#F3F7FF\],
+html[data-palette="laut"]:not([data-theme="night"]) .bg-\[\#F7FAFF\],
+html[data-palette="laut"]:not([data-theme="night"]) .bg-\[\#F8FBFF\] {
+  background-color: #EAF7FC;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .bg-\[\#DCE6FA\],
+html[data-palette="laut"]:not([data-theme="night"]) .bg-\[\#E2ECFC\] {
+  background-color: #CBEBF7;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .border-\[\#D7E2F0\],
+html[data-palette="laut"]:not([data-theme="night"]) .border-\[\#DCE6FA\],
+html[data-palette="laut"]:not([data-theme="night"]) .border-\[\#DCE6F5\],
+html[data-palette="laut"]:not([data-theme="night"]) .border-\[\#C9D8F6\],
+html[data-palette="laut"]:not([data-theme="night"]) .border-\[\#E2ECFC\],
+html[data-palette="laut"]:not([data-theme="night"]) .border-\[\#E5EEFC\],
+html[data-palette="laut"]:not([data-theme="night"]) .border-\[\#E6EEF8\] {
+  border-color: #B6DFEE;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .border-\[\#93C5FD\],
+html[data-palette="laut"]:not([data-theme="night"]) .border-\[\#93B4F7\] {
+  border-color: #7DD3FC;
+}
+html[data-palette="laut"]:not([data-theme="night"]) [class*="shadow-[0_6px_0_0_#DCE6FA"] {
+  box-shadow: 0 6px 0 0 #BAE6FD;
+}
+html[data-palette="laut"]:not([data-theme="night"]) [class*="shadow-[0_5px_0_0_#D8E4FA"] {
+  box-shadow: 0 5px 0 0 #BAE6FD;
+}
+html[data-palette="laut"]:not([data-theme="night"]) [class*="shadow-[0_4px_0_0_#2449C6"] {
+  box-shadow: 0 4px 0 0 #075985;
+}
+html[data-palette="laut"]:not([data-theme="night"]) .hover\:bg-\[\#F2F6FF\]:hover,
+html[data-palette="laut"]:not([data-theme="night"]) .hover\:bg-\[\#F7FAFF\]:hover,
+html[data-palette="laut"]:not([data-theme="night"]) .hover\:bg-\[\#DBEAFE\]:hover {
+  background-color: #E0F2FE;
+}
+html[data-palette="laut"]:not([data-theme="night"]) * {
+  --tw-ring-offset-color: #E6F6FA;
+}
+
+/* Laut Biru - Mode Malam (Laut dalam tenang & kilau lembut) */
+html[data-palette="laut"][data-theme="night"] {
+  background-color: #081C2B;
+  color: #E3F4FC;
+  --badge-locked-fill: #1A425E;
+  --badge-locked-stroke: #2C678F;
+}
+html[data-palette="laut"][data-theme="night"] body {
+  background-color: #081C2B;
+  background-image:
+    radial-gradient(circle, rgba(125, 211, 252, 0.16) 0.85px, transparent 1.75px),
+    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(14, 116, 144, 0.36), transparent 72%);
+  background-size: 22px 22px, 100% 100%;
+  background-attachment: scroll, fixed;
+  color: #E3F4FC;
+}
+html[data-palette="laut"][data-theme="night"] .bg-white {
+  background-color: #102B3F;
+}
+html[data-palette="laut"][data-theme="night"] .bg-white\/95,
+html[data-palette="laut"][data-theme="night"] .bg-white\/90 {
+  background-color: rgba(16, 43, 63, 0.94);
+}
+html[data-palette="laut"][data-theme="night"] .bg-\[\#F8FBFF\],
+html[data-palette="laut"][data-theme="night"] .bg-\[\#F7FAFF\],
+html[data-palette="laut"][data-theme="night"] .bg-\[\#F8FAFC\],
+html[data-palette="laut"][data-theme="night"] .bg-\[\#F8FAFC\]\/80,
+html[data-palette="laut"][data-theme="night"] .bg-\[\#F1F5F9\],
+html[data-palette="laut"][data-theme="night"] .bg-slate-50,
+html[data-palette="laut"][data-theme="night"] .bg-slate-100,
+html[data-palette="laut"][data-theme="night"] .bg-\[\#EEF4FD\],
+html[data-palette="laut"][data-theme="night"] .bg-\[\#EFF4FF\],
+html[data-palette="laut"][data-theme="night"] .bg-\[\#EFF6FF\],
+html[data-palette="laut"][data-theme="night"] .bg-\[\#F2F6FF\],
+html[data-palette="laut"][data-theme="night"] .bg-\[\#F3F7FF\] {
+  background-color: #15364E;
+}
+html[data-palette="laut"][data-theme="night"] .bg-\[\#DCE6FA\],
+html[data-palette="laut"][data-theme="night"] .bg-\[\#E2ECFC\] {
+  background-color: #1E4968;
+}
+html[data-palette="laut"][data-theme="night"] .bg-\[\#3B66F5\],
+html[data-palette="laut"][data-theme="night"] .bg-\[\#1E2B48\] {
+  background-color: #0284C7;
+}
+html[data-palette="laut"][data-theme="night"] .hover\:bg-\[\#2B54DC\]:hover,
+html[data-palette="laut"][data-theme="night"] .hover\:bg-\[\#334155\]:hover {
+  background-color: #0369A1;
+}
+html[data-palette="laut"][data-theme="night"] .text-\[\#3B66F5\],
+html[data-palette="laut"][data-theme="night"] .text-\[\#2B54DC\],
+html[data-palette="laut"][data-theme="night"] .text-\[\#1E3A8A\],
+html[data-palette="laut"][data-theme="night"] .text-\[\#1D4ED8\],
+html[data-palette="laut"][data-theme="night"] .hover\:text-\[\#3B66F5\]:hover {
+  color: #7DD3FC;
+}
+html[data-palette="laut"][data-theme="night"] .border-\[\#D7E2F0\],
+html[data-palette="laut"][data-theme="night"] .border-\[\#DCE6FA\],
+html[data-palette="laut"][data-theme="night"] .border-\[\#DCE6F5\],
+html[data-palette="laut"][data-theme="night"] .border-\[\#C9D8F6\],
+html[data-palette="laut"][data-theme="night"] .border-\[\#E2ECFC\],
+html[data-palette="laut"][data-theme="night"] .border-\[\#E5EEFC\],
+html[data-palette="laut"][data-theme="night"] .border-\[\#E6EEF8\] {
+  border-color: #204C69;
+}
+html[data-palette="laut"][data-theme="night"] .border-\[\#3B66F5\],
+html[data-palette="laut"][data-theme="night"] .border-\[\#93C5FD\],
+html[data-palette="laut"][data-theme="night"] .border-\[\#93B4F7\] {
+  border-color: #38BDF8;
+}
+html[data-palette="laut"][data-theme="night"] .sticker-book-paper {
+  background-color: #102B3F;
+  background-image: radial-gradient(rgba(125, 211, 252, 0.13) 1px, transparent 1px);
+}
+html[data-palette="laut"][data-theme="night"] [class*="shadow-[0_6px_0_0_#"],
+html[data-palette="laut"][data-theme="night"] [class*="shadow-[0_5px_0_0_#"] {
+  box-shadow: 0 5px 0 0 #05131E;
+}
+html[data-palette="laut"][data-theme="night"] * {
+  --tw-ring-offset-color: #081C2B;
+}
+
+/* ============================================================================
+   TEMA WARNA 3: RUANG ANGKASA (Galaksi Bintang Indigo-Ungu)
+   Langit berbintang ceria, kontras tinggi, nyaman di mata siang maupun malam.
+   ============================================================================ */
+
+html[data-palette="angkasa"] {
+  background-color: #13173A;
+  color: #EEF2FF;
+  --badge-locked-fill: #2B357A;
+  --badge-locked-stroke: #505DB5;
+}
+
+html[data-palette="angkasa"] body {
+  background-color: #13173A;
+  background-image:
+    radial-gradient(circle, rgba(250, 204, 21, 0.34) 1px, transparent 2px),
+    radial-gradient(circle, rgba(196, 181, 253, 0.24) 0.85px, transparent 1.8px),
+    radial-gradient(ellipse 80% 52% at 50% 0%, rgba(109, 74, 255, 0.32), transparent 72%),
+    radial-gradient(ellipse 55% 40% at 88% 82%, rgba(56, 189, 248, 0.16), transparent 70%);
+  background-size: 64px 64px, 28px 28px, 100% 100%, 100% 100%;
+  background-position: 12px 18px, 0 0, 0 0, 0 0;
+  background-attachment: scroll, scroll, fixed, fixed;
+  color: #EEF2FF;
+}
+
+html[data-palette="angkasa"][data-theme="night"] {
+  background-color: #0A0D24;
+}
+
+html[data-palette="angkasa"][data-theme="night"] body {
+  background-color: #0A0D24;
+  background-image:
+    radial-gradient(circle, rgba(250, 204, 21, 0.28) 1px, transparent 2px),
+    radial-gradient(circle, rgba(167, 139, 250, 0.2) 0.85px, transparent 1.8px),
+    radial-gradient(ellipse 80% 52% at 50% 0%, rgba(91, 56, 235, 0.28), transparent 72%);
+  background-size: 64px 64px, 28px 28px, 100% 100%;
+  background-position: 12px 18px, 0 0, 0 0;
+}
+
+html[data-palette="angkasa"] .bg-white {
+  background-color: #1C2352;
+}
+html[data-palette="angkasa"] .bg-white\/95,
+html[data-palette="angkasa"] .bg-white\/90 {
+  background-color: rgba(28, 35, 82, 0.95);
+}
+html[data-palette="angkasa"] .bg-white\/80,
+html[data-palette="angkasa"] .bg-white\/75 {
+  background-color: rgba(30, 38, 88, 0.88);
+}
+html[data-palette="angkasa"] .bg-\[\#F8FBFF\],
+html[data-palette="angkasa"] .bg-\[\#F7FAFF\],
+html[data-palette="angkasa"] .bg-\[\#F8FAFC\],
+html[data-palette="angkasa"] .bg-\[\#F8FAFC\]\/80,
+html[data-palette="angkasa"] .bg-\[\#F1F5F9\],
+html[data-palette="angkasa"] .bg-slate-50,
+html[data-palette="angkasa"] .bg-slate-100,
+html[data-palette="angkasa"] .bg-\[\#EEF4FD\],
+html[data-palette="angkasa"] .bg-\[\#EFF4FF\],
+html[data-palette="angkasa"] .bg-\[\#EFF6FF\],
+html[data-palette="angkasa"] .bg-\[\#F2F6FF\],
+html[data-palette="angkasa"] .bg-\[\#F3F7FF\] {
+  background-color: #232B63;
+}
+html[data-palette="angkasa"] .bg-\[\#DCE6FA\],
+html[data-palette="angkasa"] .bg-\[\#E2ECFC\] {
+  background-color: #2E387A;
+}
+html[data-palette="angkasa"] .bg-\[\#3B66F5\],
+html[data-palette="angkasa"] .bg-\[\#1E2B48\] {
+  background-color: #6D4AFF;
+}
+html[data-palette="angkasa"] .hover\:bg-\[\#2B54DC\]:hover,
+html[data-palette="angkasa"] .hover\:bg-\[\#334155\]:hover {
+  background-color: #5B38EB;
+}
+html[data-palette="angkasa"] .text-\[\#1E2B48\],
+html[data-palette="angkasa"] .text-\[\#0F172A\] {
+  color: #EEF2FF;
+}
+html[data-palette="angkasa"] .text-\[\#5B6B84\],
+html[data-palette="angkasa"] .text-\[\#64748B\] {
+  color: #B4C2EB;
+}
+html[data-palette="angkasa"] .text-\[\#3B66F5\],
+html[data-palette="angkasa"] .text-\[\#2B54DC\],
+html[data-palette="angkasa"] .text-\[\#1E3A8A\],
+html[data-palette="angkasa"] .text-\[\#1D4ED8\],
+html[data-palette="angkasa"] .hover\:text-\[\#3B66F5\]:hover {
+  color: #C4B5FD;
+}
+html[data-palette="angkasa"] .border-\[\#D7E2F0\],
+html[data-palette="angkasa"] .border-\[\#DCE6FA\],
+html[data-palette="angkasa"] .border-\[\#DCE6F5\],
+html[data-palette="angkasa"] .border-\[\#C9D8F6\],
+html[data-palette="angkasa"] .border-\[\#E2ECFC\],
+html[data-palette="angkasa"] .border-\[\#E5EEFC\],
+html[data-palette="angkasa"] .border-\[\#E6EEF8\] {
+  border-color: #364285;
+}
+html[data-palette="angkasa"] .border-\[\#3B66F5\],
+html[data-palette="angkasa"] .border-\[\#93C5FD\],
+html[data-palette="angkasa"] .border-\[\#93B4F7\] {
+  border-color: #8B73FF;
+}
+html[data-palette="angkasa"] .sticker-book-paper {
+  background-color: #1C2352;
+  background-image: radial-gradient(rgba(196, 181, 253, 0.16) 1px, transparent 1px);
+}
+html[data-palette="angkasa"] [class*="shadow-[0_6px_0_0_#"] {
+  box-shadow: 0 6px 0 0 #0B0E2A;
+}
+html[data-palette="angkasa"] [class*="shadow-[0_5px_0_0_#"] {
+  box-shadow: 0 5px 0 0 #0B0E2A;
+}
+html[data-palette="angkasa"] [class*="shadow-[0_4px_0_0_#2449C6"] {
+  box-shadow: 0 4px 0 0 #4124B8;
+}
+html[data-palette="angkasa"] .hover\:bg-\[\#EFF6FF\]:hover,
+html[data-palette="angkasa"] .hover\:bg-\[\#DBEAFE\]:hover,
+html[data-palette="angkasa"] .hover\:bg-\[\#F2F6FF\]:hover,
+html[data-palette="angkasa"] .hover\:bg-\[\#F7FAFF\]:hover {
+  background-color: #2E387A;
+}
+html[data-palette="angkasa"] * {
+  --tw-ring-offset-color: #13173A;
+}
+
+/* Lala Berbicara animated soundwave bars (compositor-only scaleY) */
+@keyframes lala-voice-wave {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.lala-wave-bar {
+  transform-origin: center bottom;
+  animation: lala-voice-wave 0.65s ease-in-out infinite;
+}
+
+.lala-wave-bar:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.lala-wave-bar:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lala-wave-bar {
+    animation: none;
+    transform: scaleY(0.75);
+  }
+}
+
+/* Peta Petualangan Lala: ocean palette variables across Day, Night, and 4 themes */
+:root {
+  --map-ocean-top: #C7E8FF;
+  --map-ocean-mid: #9AD5FA;
+  --map-ocean-bot: #76BDF2;
+  --map-wave-stroke: rgba(255, 255, 255, 0.45);
+  --map-route-done: #F59E0B;
+  --map-route-next: #3B66F5;
+  --map-route-locked: rgba(30, 43, 72, 0.25);
+  --map-label-bg: rgba(255, 255, 255, 0.92);
+  --map-label-text: #1E2B48;
+  --map-star-opacity: 0;
+}
+
+html[data-palette="hutan"] {
+  --map-ocean-top: #C7F2E3;
+  --map-ocean-mid: #91DEC8;
+  --map-ocean-bot: #65C8AF;
+  --map-route-next: #15803D;
+}
+
+html[data-palette="laut"] {
+  --map-ocean-top: #B8ECFA;
+  --map-ocean-mid: #7DD3F5;
+  --map-ocean-bot: #4BB8EC;
+  --map-route-next: #0369A1;
+}
+
+:is(html[data-theme="night"], html[data-palette="angkasa"]) {
+  --map-ocean-top: #14224A;
+  --map-ocean-mid: #101B3D;
+  --map-ocean-bot: #0A122B;
+  --map-wave-stroke: rgba(147, 197, 253, 0.22);
+  --map-route-done: #FBBF24;
+  --map-route-next: #93C5FD;
+  --map-route-locked: rgba(148, 163, 184, 0.34);
+  --map-label-bg: rgba(18, 30, 62, 0.92);
+  --map-label-text: #F1F5F9;
+  --map-star-opacity: 0.78;
+}
+
+html[data-palette="angkasa"] {
+  --map-ocean-top: #211D5C;
+  --map-ocean-mid: #171546;
+  --map-ocean-bot: #0F0E33;
+  --map-route-next: #C4B5FD;
+}
+
+@keyframes map-boat-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+
+@keyframes map-beacon-pulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.15;
+  }
+}
+
+.animate-map-boat {
+  animation: map-boat-bob 3s ease-in-out infinite;
+}
+
+.animate-map-beacon {
+  animation: map-beacon-pulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-map-boat,
+  .animate-map-beacon {
+    animation: none;
+  }
+}
+
+/* Kotak Kejutan: playful gift box wiggle, lid pop, reward rise & sparkle burst */
+@keyframes gift-box-wiggle {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  18% {
+    transform: translateY(-4px) rotate(-4deg) scale(1.03);
+  }
+  36% {
+    transform: translateY(-2px) rotate(4deg) scale(1.03);
+  }
+  52% {
+    transform: translateY(-5px) rotate(-2.5deg) scale(1.04);
+  }
+  70% {
+    transform: translateY(0px) rotate(1.5deg) scale(1);
+  }
+}
+
+@keyframes gift-lid-pop {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(-10px, -42px, 0) rotate(-22deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-18px, -34px, 0) rotate(-26deg);
+    opacity: 0.92;
+  }
+}
+
+@keyframes gift-reward-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.45);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -6px, 0) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes gift-sparkle-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.25) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(calc(var(--gx, 40px) * 0.5), calc(var(--gy, -40px) * 0.5), 0)
+      scale(1.22) rotate(calc(var(--grot, 45deg) * 0.5));
+  }
+  72% {
+    opacity: 0.95;
+    transform: translate3d(var(--gx, 40px), var(--gy, -40px), 0) scale(1)
+      rotate(var(--grot, 45deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--gx, 40px) * 1.18), calc(var(--gy, -40px) * 1.18 + 14px), 0)
+      scale(0.35) rotate(calc(var(--grot, 45deg) * 1.35));
+  }
+}
+
+@keyframes gift-halo-expand {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+.animate-gift-wiggle {
+  animation: gift-box-wiggle 1.85s ease-in-out infinite;
+}
+
+.animate-gift-lid-pop {
+  transform-origin: 20% 75%;
+  animation: gift-lid-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-gift-reward-rise {
+  animation: gift-reward-rise 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-gift-sparkle {
+  animation: gift-sparkle-burst 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--gdelay, 0ms) both;
+}
+
+.animate-gift-halo {
+  animation: gift-halo-expand 0.72s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gift-wiggle,
+  .animate-gift-lid-pop,
+  .animate-gift-reward-rise,
+  .animate-gift-sparkle,
+  .animate-gift-halo {
+    animation: none;
+  }
+  .animate-gift-lid-pop {
+    transform: translate3d(-14px, -28px, 0) rotate(-22deg);
+  }
+}
+
+/* Piagam Belajar: keep crisp warm parchment appearance across Day, Night, and Print */
+.certificate-paper {
+  background: linear-gradient(180deg, #FFFDF7 0%, #FEF7E4 100%);
+  color: #1E2B48;
+}
+.certificate-inner {
+  background: rgba(255, 255, 255, 0.72);
+}
+.certificate-ribbon {
+  background-color: #EFF6FF;
+  color: #2563EB;
+}
+.certificate-ink {
+  color: #1E2B48;
+}
+.certificate-accent {
+  color: #2563EB;
+}
+.certificate-gold {
+  color: #8A5E14;
+}
+.certificate-mint {
+  color: #15803D;
+}
+.certificate-muted {
+  color: #5B6B84;
+}
+.certificate-lala-ring {
+  background-color: #EFF6FF;
+}
+.certificate-stat-gold {
+  background-color: #FEF6DC;
+}
+.certificate-stat-mint {
+  background-color: #EFFAF3;
+}
+.certificate-stat-blue {
+  background-color: #EFF6FF;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body.printing-certificate {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.printing-certificate * {
+    visibility: hidden;
+  }
+
+  body.printing-certificate #printable-learning-certificate,
+  body.printing-certificate #printable-learning-certificate * {
+    visibility: visible;
+  }
+
+  body.printing-certificate #printable-learning-certificate {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: 100%;
+    max-width: 100%;
+    box-shadow: none !important;
+  }
+}
+
+
+
+
