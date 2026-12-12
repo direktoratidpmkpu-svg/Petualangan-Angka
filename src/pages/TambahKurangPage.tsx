@@ -16,6 +16,10 @@ import { NewIslandUnlockBanner } from '../components/NewIslandUnlockBanner';
 import { ParentGateCard } from '../components/ParentGateCard';
 import { StarMapPanel } from '../components/StarMapPanel';
 import { TambahKurangVisualAid } from '../components/TambahKurangVisualAid';
+import { AnimatedStoryStage } from '../components/AnimatedStoryStage';
+import { FullscreenTogglePill } from '../components/FullscreenTogglePill';
+import { LalaCornerGuide } from '../components/LalaCornerGuide';
+import { MasteryStatusCard, type MasteryTopicEntry } from '../components/MasteryStatusCard';
 import { ThemeTogglePill } from '../components/ThemeTogglePill';
 import {
   DIFFICULTY_STEP_META,
@@ -111,6 +115,7 @@ interface CompletedSummary {
   newlyUnlockedIds: string[];
   xpGain: SessionXpGainResult;
   timeRecordResult?: OperationTimeRecordResult | null;
+  masteryTopics: MasteryTopicEntry[];
 }
 
 function parseSavedPayload(pending: PendingSession | null): TambahKurangSessionPayload | null {
@@ -193,6 +198,13 @@ export function TambahKurangPage() {
   const [phase, setPhase] = useState<Phase>('ready');
   const [session, setSession] = useState<TambahKurangSessionPayload | null>(null);
   const [completedSummary, setCompletedSummary] = useState<CompletedSummary | null>(null);
+  const sessionMasteryRef = useRef<{
+    tambah: { firstTry: number; total: number };
+    kurang: { firstTry: number; total: number };
+  }>({
+    tambah: { firstTry: 0, total: 0 },
+    kurang: { firstTry: 0, total: 0 },
+  });
   const [confettiKey, setConfettiKey] = useState(0);
   const [starBurstKey, setStarBurstKey] = useState(0);
   const [parentGateTrigger, setParentGateTrigger] = useState(0);
@@ -269,6 +281,10 @@ export function TambahKurangPage() {
 
       audioManager.stopAll();
       sessionStartMsRef.current = Date.now();
+      sessionMasteryRef.current = {
+        tambah: { firstTry: 0, total: 0 },
+        kurang: { firstTry: 0, total: 0 },
+      };
       setSubMode(targetMode);
       setSession(initialSession);
       setCompletedSummary(null);
@@ -340,6 +356,10 @@ export function TambahKurangPage() {
 
     if (choice === currentQuestion.answer) {
       const isFirstTry = session.wrongChoices.length === 0;
+      sessionMasteryRef.current[opCategory].total += 1;
+      if (isFirstTry) {
+        sessionMasteryRef.current[opCategory].firstTry += 1;
+      }
       recordOperationResult(opCategory, isFirstTry);
       if (isFirstTry) {
         recordLearningLog({
@@ -459,6 +479,22 @@ export function TambahKurangPage() {
       }
       sessionStartMsRef.current = null;
 
+      const mRef = sessionMasteryRef.current;
+      const masteryTopics: MasteryTopicEntry[] = [
+        {
+          id: 'tambah',
+          label: 'Penjumlahan (+)',
+          firstTryCorrect: mRef.tambah.firstTry,
+          total: mRef.tambah.total,
+        },
+        {
+          id: 'kurang',
+          label: 'Pengurangan (−)',
+          firstTryCorrect: mRef.kurang.firstTry,
+          total: mRef.kurang.total,
+        },
+      ];
+
       setCompletedSummary({
         subMode: session.subMode,
         totalQuestions: session.questions.length,
@@ -468,6 +504,7 @@ export function TambahKurangPage() {
         newlyUnlockedIds,
         xpGain,
         timeRecordResult,
+        masteryTopics,
       });
       clearPendingSession('tambah-kurang');
       setSession(null);
@@ -703,6 +740,7 @@ export function TambahKurangPage() {
             <ColorThemePill compact />
             <LalaSoundtrackPill compact />
             <AmbientSoundPill compact />
+            <FullscreenTogglePill compact />
             <ThemeTogglePill compact />
           </div>
         </div>
@@ -911,9 +949,26 @@ export function TambahKurangPage() {
                     </div>
 
                     {currentQuestion.storyText && (
-                      <p className="mx-auto mt-3 max-w-lg rounded-2xl border border-[#E2ECFC] bg-white px-4 py-3 text-sm font-bold leading-relaxed text-[#1E2B48] sm:text-base">
-                        {currentQuestion.storyText}
-                      </p>
+                      <div className="mx-auto mt-3 max-w-lg">
+                        <p className="rounded-2xl border border-[#E2ECFC] bg-white px-4 py-3 text-sm font-bold leading-relaxed text-[#1E2B48] sm:text-base">
+                          {currentQuestion.storyText}
+                        </p>
+                        {currentQuestion.unknownSlot === 'result' &&
+                          currentQuestion.left <= 20 &&
+                          currentQuestion.right <= 20 &&
+                          currentQuestion.result <= 20 && (
+                            <AnimatedStoryStage
+                              questionId={currentQuestion.id}
+                              operator={currentQuestion.operator}
+                              left={currentQuestion.left}
+                              right={currentQuestion.right}
+                              emoji={currentQuestion.itemEmoji ?? '🍎'}
+                              itemName={currentQuestion.itemName ?? 'apel'}
+                              answered={session.answeredCorrectly}
+                              result={currentQuestion.result}
+                            />
+                          )}
+                      </div>
                     )}
 
                     {/* Persamaan Besar */}
@@ -1204,6 +1259,13 @@ export function TambahKurangPage() {
                   {/* Rekor Waktu Terbaik per Kategori Operasi */}
                   <NewHighScoreBanner result={completedSummary.timeRecordResult ?? null} />
 
+                  {/* Status Penguasaan Materi (Lulus / Perlu Latihan) */}
+                  <MasteryStatusCard
+                    topics={completedSummary.masteryTopics}
+                    onRetryLabel="Ulangi Latihan Ini"
+                    onRetry={() => startFreshSession(completedSummary.subMode)}
+                  />
+
                   {/* Pulau Baru di Peta Petualangan Lala */}
                   <NewIslandUnlockBanner
                     completedSessionsCount={activeProfile.completedSessionsCount}
@@ -1313,7 +1375,7 @@ export function TambahKurangPage() {
               aria-label="Sapa Lala untuk mendengar suaranya"
               className="rounded-3xl pt-1 transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B66F5] cursor-pointer"
             >
-              <LalaMascot expression={lalaExpression} size={176} />
+              <LalaMascot expression={lalaExpression} celebrateKey={starBurstKey} size={176} />
             </button>
 
             {/* 3. Label kapsul "Lala si teman hitung" */}
@@ -1336,6 +1398,23 @@ export function TambahKurangPage() {
           Belajar bersama Lala <span aria-hidden="true" className="mx-1.5">·</span> Tanpa batas waktu
         </div>
       </footer>
+
+      {phase === 'playing' && session && currentQuestion && (
+        <LalaCornerGuide
+          questionId={currentQuestion.id}
+          wrongCount={session.wrongChoices.length}
+          answered={session.answeredCorrectly}
+          problem={{
+            kind: currentQuestion.operator === '+' ? 'tambah' : 'kurang',
+            left: currentQuestion.left,
+            right: currentQuestion.right,
+            result: currentQuestion.result,
+            unknownSlot: currentQuestion.unknownSlot,
+            emoji: currentQuestion.itemEmoji,
+            itemName: currentQuestion.itemName,
+          }}
+        />
+      )}
     </div>
   );
 }

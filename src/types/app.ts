@@ -16,12 +16,16 @@ export type KaliBagiOperator = '×' | '÷';
 
 export type RoutePath =
   | '/'
+  | '/mengenal-angka'
   | '/tambah-kurang'
   | '/kali-bagi'
+  | '/penjaga-angka'
   | '/duel-lala'
   | '/tantangan-waktu'
   | '/tebak-gambar'
-  | '/mode-kilat';
+  | '/mode-kilat'
+  | '/papan-prestasi'
+  | '/mengenal-waktu';
 
 export type LalaExpression = 'idle' | 'encourage' | 'celebrate';
 
@@ -325,8 +329,10 @@ export interface SessionXpGainResult {
 }
 
 export type LearningLogMode =
+  | 'mengenal-angka'
   | 'tambah-kurang'
   | 'kali-bagi'
+  | 'penjaga-angka'
   | 'duel-lala'
   | 'tantangan-waktu'
   | 'tebak-gambar'
@@ -424,6 +430,13 @@ export interface DailyPuzzleProgress {
   lastReward: DailyPuzzleRewardRecord | null;
 }
 
+export interface DailyActivityStats {
+  lastActiveDate: string | null;
+  currentStreakDays: number;
+  bestStreakDays: number;
+  recentActiveDates: string[];
+}
+
 export interface OperationTimeRecord {
   id: string;
   /** Total elapsed time in seconds (rounded to 0.1s) */
@@ -456,6 +469,7 @@ export interface AvatarProgress {
   stickerBook: StickerBookState;
   avatarWardrobe: AvatarWardrobeState;
   dailyPuzzle: DailyPuzzleProgress;
+  dailyActivity: DailyActivityStats;
   duelBadges: string[];
   duelStats: DuelStats;
   timeChallengeStats: TimeChallengeStats;

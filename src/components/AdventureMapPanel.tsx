@@ -716,6 +716,13 @@ export function AdventureMapPanel() {
           )}
 
           <AppLink
+            to="/penjaga-angka"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E6CE82] bg-[#FEF6DC] px-3.5 py-2 text-xs font-extrabold text-[#8A5E14] transition-colors hover:bg-[#FEF3C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6316] whitespace-nowrap"
+          >
+            <span>Misi Penjaga Angka</span>
+          </AppLink>
+
+          <AppLink
             to={selectedIsland.recommendedRoute}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#3B66F5] px-4 py-2 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-[#2B54DC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B66F5] focus-visible:ring-offset-2 whitespace-nowrap"
           >

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { ArrowRight, Flame, Trophy } from 'lucide-react';
 import { AdventureMapPanel } from '../components/AdventureMapPanel';
 import { AppHeader } from '../components/AppHeader';
 import { AvatarSelector } from '../components/AvatarSelector';
@@ -13,6 +14,8 @@ import { LalaXpProfileCard } from '../components/LalaXpProfileCard';
 import { ModeCards } from '../components/ModeCards';
 import { StarMapPanel } from '../components/StarMapPanel';
 import { useProgress } from '../context/ProgressContext';
+import { AppLink } from '../context/RouterContext';
+import { getEffectiveDailyStreak } from '../lib/dailyActivity';
 import { audioManager, type LalaVoiceKey } from '../utils/audioManager';
 import { useSoundtrackIntensity } from '../utils/lalaSoundtrack';
 import type { HomeMenuMode, LalaExpression } from '../types/app';
@@ -56,6 +59,8 @@ export function HomePage() {
   const currentExpression = LALA_TAP_STATES[expressionIndex].expression;
   const menuMode: HomeMenuMode = activeProfile.companionSettings.homeMenuMode ?? 'simpel';
   const isFullMenu = menuMode === 'lengkap';
+  const effectiveDailyStreak = getEffectiveDailyStreak(activeProfile.dailyActivity);
+  const totalSolvedAnswers = activeProfile.achievementStats?.totalCorrectAnswers ?? 0;
 
   useSoundtrackIntensity('santai');
 
@@ -146,9 +151,46 @@ export function HomePage() {
         {/* Pemilih Menu Simpel (Fundamental) vs Menu Lengkap (Keseluruhan) */}
         <HomeMenuSwitcher mode={menuMode} onChange={handleChangeMenuMode} />
 
-        {/* Profil Avatar (+ XP Lala & Tema Warna saat Menu Lengkap) */}
+        {/* Profil Avatar (+ Kartu Papan Prestasi, XP Lala & Tema Warna) */}
         <div className="flex flex-col gap-4">
           <AvatarSelector showProfileBar={isFullMenu} showCaption={isFullMenu} />
+
+          <AppLink
+            to="/papan-prestasi"
+            className="group flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#E6CE82] bg-[#FFFDF7] px-4 py-3.5 shadow-[0_4px_0_0_#EDD8AD] transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B66F5] sm:px-5"
+          >
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FEF6DC] text-[#B88218] shadow-2xs transition-transform duration-150 group-hover:scale-105"
+              >
+                <Trophy className="h-5 w-5" />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-black text-[#1E2B48] sm:text-base">
+                    Papan Prestasi {activeAvatarMeta.name}
+                  </span>
+                  {effectiveDailyStreak > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#FDBA74] bg-[#FFF3E6] px-2 py-0.5 text-[11px] font-extrabold text-[#EA580C] tabular-nums">
+                      <Flame className="h-3 w-3" aria-hidden="true" />
+                      <span>{effectiveDailyStreak} hari</span>
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs font-semibold text-[#5B6B84] tabular-nums">
+                  {totalSolvedAnswers} soal selesai · {activeProfile.completedSessionsCount} sesi ·{' '}
+                  {activeProfile.unlockedAchievementBadges.length} lencana terbuka
+                </p>
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#FEF6DC] px-3 py-1.5 text-xs font-extrabold text-[#7A4D0E] transition-colors group-hover:bg-[#FEF3C7]">
+              <span>Lihat Prestasi</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+          </AppLink>
+
           {isFullMenu && (
             <>
               <LalaXpProfileCard />

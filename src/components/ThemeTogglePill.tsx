@@ -7,12 +7,17 @@ interface ThemeTogglePillProps {
 }
 
 export function ThemeTogglePill({ compact = false }: ThemeTogglePillProps) {
-  const { isNight, preference, toggleQuickTheme } = useTheme();
+  const { isNight, preference, lightReading, effectiveBrightnessPercent, toggleQuickTheme } =
+    useTheme();
 
   const label = isNight ? 'Mode Malam' : 'Mode Siang';
+  const sourceNote =
+    lightReading.source === 'sensor'
+      ? 'sensor cahaya'
+      : 'waktu lokal';
   const ariaLabel = isNight
-    ? `Mode Malam sedang aktif${preference === 'auto' ? ' otomatis setelah jam 18.00' : ''}. Ketuk untuk beralih ke Mode Siang.`
-    : `Mode Siang sedang aktif${preference === 'auto' ? ' (otomatis ke Mode Malam setelah jam 18.00)' : ''}. Ketuk untuk mencoba Mode Malam.`;
+    ? `Mode Malam sedang aktif${preference === 'auto' ? ` otomatis mengikuti ${sourceNote}` : ''}, kecerahan nyaman ${effectiveBrightnessPercent} persen. Ketuk untuk beralih ke Mode Siang.`
+    : `Mode Siang sedang aktif${preference === 'auto' ? ` (otomatis menyesuaikan ${sourceNote})` : ''}, kecerahan ${effectiveBrightnessPercent} persen. Ketuk untuk mencoba Mode Malam.`;
 
   return (
     <button
@@ -22,8 +27,8 @@ export function ThemeTogglePill({ compact = false }: ThemeTogglePillProps) {
       aria-label={ariaLabel}
       title={
         preference === 'auto'
-          ? 'Tema otomatis (Mode Malam setelah 18.00) · Ketuk untuk ubah'
-          : 'Ketuk untuk ganti Mode Siang / Mode Malam'
+          ? `${lightReading.label} (${effectiveBrightnessPercent}%) · Ketuk untuk ubah`
+          : `Kecerahan ${effectiveBrightnessPercent}% · Ketuk untuk ganti Mode Siang / Mode Malam`
       }
       className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B66F5] touch-manipulation cursor-pointer whitespace-nowrap sm:text-sm ${
         isNight

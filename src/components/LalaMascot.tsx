@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { LalaExpression } from '../types/app';
 
 interface LalaMascotProps {
   expression?: LalaExpression;
+  /** Optional trigger incremented on each correct answer to replay & vary celebration immediately */
+  celebrateKey?: number | string;
   className?: string;
   size?: number;
   title?: string;
@@ -11,23 +13,114 @@ interface LalaMascotProps {
 const EXPRESSION_LABELS: Record<LalaExpression, string> = {
   idle: 'Lala si kelinci ramah menyapa sambil memegang bintang kuning',
   encourage: 'Lala tersenyum hangat menyemangati pelan-pelan',
-  celebrate: 'Lala merayakan dengan gembira sambil mengangkat bintang kuning',
+  celebrate: 'Lala merayakan dengan gembira sambil melompat dan memancarkan bintang',
 };
+
+interface CelebrationParticle {
+  emoji: string;
+  leftPct: number;
+  topPct: number;
+  dx: number;
+  dy: number;
+  rot: number;
+  delayMs: number;
+  scale: number;
+}
+
+interface CelebrationVariant {
+  id: 'jump-stars' | 'spin-sparkle' | 'dance-wiggle' | 'super-leap' | 'cheer-clap';
+  motionClass: string;
+  auraGradient: string;
+  particles: readonly CelebrationParticle[];
+}
+
+const CELEBRATION_VARIANTS: readonly CelebrationVariant[] = [
+  {
+    id: 'jump-stars',
+    motionClass: 'animate-lala-celebrate-jump',
+    auraGradient: 'radial-gradient(circle, rgba(250, 204, 21, 0.34) 0%, rgba(250, 204, 21, 0) 70%)',
+    particles: [
+      { emoji: '⭐', leftPct: 12, topPct: 26, dx: -26, dy: -36, rot: -22, delayMs: 0, scale: 1.05 },
+      { emoji: '🌟', leftPct: 82, topPct: 22, dx: 26, dy: -40, rot: 24, delayMs: 90, scale: 1.15 },
+      { emoji: '✨', leftPct: 50, topPct: 8, dx: 4, dy: -34, rot: 14, delayMs: 160, scale: 0.95 },
+      { emoji: '⭐', leftPct: 16, topPct: 62, dx: -24, dy: -26, rot: -18, delayMs: 220, scale: 0.9 },
+      { emoji: '💫', leftPct: 86, topPct: 58, dx: 24, dy: -28, rot: 20, delayMs: 130, scale: 1.0 },
+    ],
+  },
+  {
+    id: 'spin-sparkle',
+    motionClass: 'animate-lala-celebrate-spin',
+    auraGradient: 'radial-gradient(circle, rgba(96, 165, 250, 0.34) 0%, rgba(96, 165, 250, 0) 70%)',
+    particles: [
+      { emoji: '✨', leftPct: 18, topPct: 18, dx: -24, dy: -34, rot: -26, delayMs: 40, scale: 1.05 },
+      { emoji: '🌟', leftPct: 50, topPct: 6, dx: 0, dy: -40, rot: 18, delayMs: 120, scale: 1.2 },
+      { emoji: '⭐', leftPct: 84, topPct: 20, dx: 24, dy: -34, rot: 26, delayMs: 180, scale: 1.05 },
+      { emoji: '🎉', leftPct: 12, topPct: 54, dx: -26, dy: -24, rot: -20, delayMs: 240, scale: 0.95 },
+      { emoji: '✨', leftPct: 88, topPct: 52, dx: 24, dy: -26, rot: 22, delayMs: 80, scale: 0.95 },
+    ],
+  },
+  {
+    id: 'dance-wiggle',
+    motionClass: 'animate-lala-celebrate-dance',
+    auraGradient: 'radial-gradient(circle, rgba(52, 211, 153, 0.32) 0%, rgba(52, 211, 153, 0) 70%)',
+    particles: [
+      { emoji: '🎉', leftPct: 10, topPct: 28, dx: -24, dy: -34, rot: -24, delayMs: 0, scale: 1.05 },
+      { emoji: '⭐', leftPct: 78, topPct: 14, dx: 22, dy: -38, rot: 18, delayMs: 100, scale: 1.1 },
+      { emoji: '🌟', leftPct: 26, topPct: 10, dx: -14, dy: -36, rot: -14, delayMs: 170, scale: 1.1 },
+      { emoji: '🎈', leftPct: 88, topPct: 48, dx: 22, dy: -42, rot: 12, delayMs: 220, scale: 1.0 },
+      { emoji: '✨', leftPct: 18, topPct: 64, dx: -18, dy: -24, rot: -16, delayMs: 140, scale: 0.9 },
+    ],
+  },
+  {
+    id: 'super-leap',
+    motionClass: 'animate-lala-celebrate-leap',
+    auraGradient: 'radial-gradient(circle, rgba(251, 191, 36, 0.38) 0%, rgba(251, 146, 60, 0) 70%)',
+    particles: [
+      { emoji: '🌟', leftPct: 50, topPct: 4, dx: 0, dy: -44, rot: 16, delayMs: 0, scale: 1.2 },
+      { emoji: '⭐', leftPct: 14, topPct: 22, dx: -28, dy: -38, rot: -25, delayMs: 80, scale: 1.05 },
+      { emoji: '⭐', leftPct: 86, topPct: 22, dx: 28, dy: -38, rot: 25, delayMs: 80, scale: 1.05 },
+      { emoji: '💫', leftPct: 12, topPct: 56, dx: -24, dy: -26, rot: -18, delayMs: 180, scale: 0.95 },
+      { emoji: '🏆', leftPct: 84, topPct: 56, dx: 22, dy: -30, rot: 16, delayMs: 210, scale: 0.95 },
+    ],
+  },
+  {
+    id: 'cheer-clap',
+    motionClass: 'animate-lala-celebrate-cheer',
+    auraGradient: 'radial-gradient(circle, rgba(244, 114, 182, 0.30) 0%, rgba(250, 204, 21, 0) 70%)',
+    particles: [
+      { emoji: '⭐', leftPct: 20, topPct: 16, dx: -22, dy: -36, rot: -20, delayMs: 0, scale: 1.1 },
+      { emoji: '🎊', leftPct: 80, topPct: 18, dx: 24, dy: -36, rot: 22, delayMs: 90, scale: 1.05 },
+      { emoji: '🌟', leftPct: 50, topPct: 10, dx: -4, dy: -38, rot: 12, delayMs: 150, scale: 1.15 },
+      { emoji: '💛', leftPct: 14, topPct: 56, dx: -20, dy: -32, rot: -15, delayMs: 210, scale: 0.95 },
+      { emoji: '✨', leftPct: 86, topPct: 54, dx: 22, dy: -30, rot: 18, delayMs: 120, scale: 1.0 },
+    ],
+  },
+] as const;
+
+let globalCelebrationCycle = 0;
+
+function pickNextCelebrationIndex(): number {
+  const idx = globalCelebrationCycle % CELEBRATION_VARIANTS.length;
+  globalCelebrationCycle += 1;
+  return idx;
+}
 
 function LalaSvgFallback({
   expression,
   size,
   ariaLabel,
   className,
+  celebrateMotionClass,
 }: {
   expression: LalaExpression;
   size: number;
   ariaLabel: string;
   className: string;
+  celebrateMotionClass: string;
 }) {
   const isEncourage = expression === 'encourage';
   const isCelebrate = expression === 'celebrate';
-  const animationClass = isCelebrate ? 'animate-lala-celebrate' : 'animate-lala-float';
+  const animationClass = isCelebrate ? celebrateMotionClass : 'animate-lala-float';
 
   return (
     <svg
@@ -114,21 +207,53 @@ function LalaSvgFallback({
 
 /**
  * Maskot 3D Lala (gambar transparan lokal /images/lala.png) dengan animasi
- * mengambang lembut saat idle, miring hangat saat menyemangati, loncatan ceria
- * saat merayakan jawaban benar, serta cadangan SVG otomatis.
+ * mengambang lembut saat idle, miring hangat saat menyemangati, serta 5 variasi
+ * animasi perayaan ceria (melompat, berputar riang, goyang bahagia, lompatan super,
+ * dan sorak hore) lengkap dengan percikan emoji bintang saat jawaban benar.
  */
 export function LalaMascot({
   expression = 'idle',
+  celebrateKey,
   className = '',
   size = 200,
   title,
 }: LalaMascotProps) {
   const [imgFailed, setImgFailed] = useState(false);
+  const [variantIndex, setVariantIndex] = useState<number>(() =>
+    expression === 'celebrate' ? pickNextCelebrationIndex() : 0
+  );
+  const [burstCounter, setBurstCounter] = useState<number>(() =>
+    expression === 'celebrate' ? 1 : 0
+  );
+  const prevExpressionRef = useRef<LalaExpression>(expression);
+  const prevCelebrateKeyRef = useRef<number | string | undefined>(celebrateKey);
+
+  useEffect(() => {
+    const enteredCelebrate =
+      expression === 'celebrate' && prevExpressionRef.current !== 'celebrate';
+    const retriggeredCelebrate =
+      expression === 'celebrate' &&
+      celebrateKey !== undefined &&
+      celebrateKey !== prevCelebrateKeyRef.current;
+
+    if (enteredCelebrate || retriggeredCelebrate) {
+      setVariantIndex(pickNextCelebrationIndex());
+      setBurstCounter((c) => c + 1);
+    }
+
+    prevExpressionRef.current = expression;
+    prevCelebrateKeyRef.current = celebrateKey;
+  }, [expression, celebrateKey]);
 
   const ariaLabel = title ?? EXPRESSION_LABELS[expression];
   const isEncourage = expression === 'encourage';
   const isCelebrate = expression === 'celebrate';
-  const animationClass = isCelebrate ? 'animate-lala-celebrate' : 'animate-lala-float';
+  const activeVariant = CELEBRATION_VARIANTS[variantIndex] ?? CELEBRATION_VARIANTS[0];
+  const animationClass = isCelebrate ? activeVariant.motionClass : 'animate-lala-float';
+
+  // Scale emoji size proportionally to mascot size (so 72px mini badge & 196px hero both look balanced)
+  const baseEmojiPx = Math.max(13, Math.min(24, Math.round(size * 0.13)));
+  const driftScale = Math.max(0.55, Math.min(1.15, size / 170));
 
   if (imgFailed) {
     return (
@@ -137,6 +262,7 @@ export function LalaMascot({
         size={size}
         ariaLabel={ariaLabel}
         className={className}
+        celebrateMotionClass={activeVariant.motionClass}
       />
     );
   }
@@ -150,42 +276,73 @@ export function LalaMascot({
         maxWidth: '100%',
       }}
     >
-      {/* Percikan bintang ceria halus saat jawaban benar */}
+      {/* Cahaya aura lembut di belakang Lala saat merayakan */}
       {isCelebrate && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-visible">
+        <span
+          aria-hidden="true"
+          className="animate-lala-celebrate-aura pointer-events-none absolute inset-2 rounded-full"
+          style={{ background: activeVariant.auraGradient }}
+        />
+      )}
+
+      {/* Bayangan lantai elastis yang ikut mengecil saat Lala melompat */}
+      {isCelebrate && (
+        <span
+          aria-hidden="true"
+          className="animate-lala-jump-shadow pointer-events-none absolute bottom-1 left-1/2 h-2.5 w-[56%] -translate-x-1/2 rounded-full bg-[#1E2B48]/20 blur-[2px]"
+        />
+      )}
+
+      {/* Percikan emoji bintang & perayaan variatif saat jawaban benar */}
+      {isCelebrate && (
+        <div
+          key={`lala-burst-${activeVariant.id}-${burstCounter}`}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 overflow-visible"
+        >
+          {activeVariant.particles.map((p, idx) => (
+            <span
+              key={idx}
+              className="animate-lala-emoji-burst absolute leading-none drop-shadow-xs"
+              style={
+                {
+                  left: `${p.leftPct}%`,
+                  top: `${p.topPct}%`,
+                  fontSize: `${Math.round(baseEmojiPx * p.scale)}px`,
+                  animationDelay: `${p.delayMs}ms`,
+                  '--emoji-dx': `${Math.round(p.dx * driftScale)}px`,
+                  '--emoji-dy': `${Math.round(p.dy * driftScale)}px`,
+                  '--emoji-rot': `${p.rot}deg`,
+                } as React.CSSProperties
+              }
+            >
+              {p.emoji}
+            </span>
+          ))}
+
+          {/* Kilau bintang konstan halus selama mode celebrate aktif */}
           <span
-            className="animate-star-twinkle absolute -left-1 top-5 text-lg text-[#F59E0B] drop-shadow-xs"
-            style={{ animationDelay: '0ms' }}
+            className="animate-star-twinkle absolute -left-1 top-5 text-[#F59E0B] drop-shadow-xs"
+            style={{ fontSize: `${Math.max(12, Math.round(baseEmojiPx * 0.85))}px`, animationDelay: '120ms' }}
           >
             ✦
           </span>
           <span
-            className="animate-star-twinkle absolute -right-1 top-8 text-base text-[#3B82F6] drop-shadow-xs"
-            style={{ animationDelay: '350ms' }}
+            className="animate-star-twinkle absolute -right-1 top-8 text-[#3B82F6] drop-shadow-xs"
+            style={{ fontSize: `${Math.max(11, Math.round(baseEmojiPx * 0.8))}px`, animationDelay: '420ms' }}
           >
             ★
-          </span>
-          <span
-            className="animate-star-twinkle absolute left-2 bottom-8 text-sm text-[#10B981] drop-shadow-xs"
-            style={{ animationDelay: '650ms' }}
-          >
-            ✦
-          </span>
-          <span
-            className="animate-star-twinkle absolute right-2 bottom-10 text-base text-[#F97316] drop-shadow-xs"
-            style={{ animationDelay: '200ms' }}
-          >
-            ✦
           </span>
         </div>
       )}
 
       <img
+        key={isCelebrate ? `lala-pose-${activeVariant.id}-${burstCounter}` : 'lala-pose-steady'}
         src="/images/lala.png?v=2"
         alt={ariaLabel}
         draggable={false}
         onError={() => setImgFailed(true)}
-        className={`h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(30,43,72,0.12)] transition-transform duration-300 ${animationClass} ${
+        className={`relative z-[1] h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(30,43,72,0.12)] transition-transform duration-300 ${animationClass} ${
           isEncourage ? '-rotate-3' : ''
         }`}
       />

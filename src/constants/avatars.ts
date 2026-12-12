@@ -1,5 +1,6 @@
 import { createDefaultAvatarWardrobe } from './avatarAccessories';
 import { createDefaultStickerBook } from './stickers';
+import { createDefaultDailyActivity } from '../lib/dailyActivity';
 import { createDefaultDailyPuzzleProgress } from '../lib/dailyPuzzleGenerator';
 import type {
   AvatarId,
@@ -94,7 +95,7 @@ export const AMBIENT_SOUND_OPTIONS: readonly {
 ] as const;
 
 export const QUESTION_COUNT_OPTIONS = [3, 5, 8, 10] as const;
-export const MAX_NUMBER_OPTIONS = [10, 20, 50] as const;
+export const MAX_NUMBER_OPTIONS = [10, 20, 50, 100] as const;
 
 export const OPERATION_CATEGORIES: readonly {
   id: OperationCategory;
@@ -245,6 +246,7 @@ export function createDefaultAvatarProgress(avatarId: AvatarId): AvatarProgress 
     }),
     avatarWardrobe: createDefaultAvatarWardrobe(),
     dailyPuzzle: createDefaultDailyPuzzleProgress(),
+    dailyActivity: createDefaultDailyActivity(),
     duelBadges: [],
     duelStats: {
       totalDuels: 0,

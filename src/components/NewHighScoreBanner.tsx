@@ -69,8 +69,10 @@ export const OPERATION_BOARD_META: Record<OperationCategory, OperationBoardMeta>
 };
 
 export const LEARNING_MODE_LABEL: Record<LearningLogMode, string> = {
+  'mengenal-angka': 'Mengenal Angka',
   'tambah-kurang': 'Tambah & Kurang',
   'kali-bagi': 'Kali & Bagi',
+  'penjaga-angka': 'Penjaga Angka',
   'duel-lala': 'Duel Lala',
   'mode-kilat': 'Mode Kilat',
   'tantangan-waktu': 'Tantangan Waktu',

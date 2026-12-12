@@ -51,6 +51,20 @@ function getCertificateTitle(
   return 'Petualang Angka Muda yang Semangat';
 }
 
+function getCertificatePredikat(
+  totalStars: number,
+  completedSessions: number,
+  level: number
+): { label: string; shortStamp: string } {
+  if (totalStars >= 40 || completedSessions >= 8 || level >= 5) {
+    return { label: 'Sangat Baik · Bintang Utama', shortStamp: 'SANGAT BAIK' };
+  }
+  if (totalStars >= 15 || completedSessions >= 3 || level >= 3) {
+    return { label: 'Mahir Berhitung Ceria', shortStamp: 'MAHIR' };
+  }
+  return { label: 'Berkembang Penuh Semangat', shortStamp: 'HEBAT' };
+}
+
 function loadImageSafe(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -89,6 +103,7 @@ export function LearningCertificateModal({
   const { activeAvatarId, activeAvatarMeta, activeProfile } = useProgress();
 
   const storageKey = `petualangan-angka:cert-name:${activeAvatarId}`;
+  const schoolStorageKey = `petualangan-angka:cert-school:${activeAvatarId}`;
   const [childName, setChildName] = useState<string>(() => {
     try {
       const saved = window.localStorage.getItem(storageKey);
@@ -97,16 +112,25 @@ export function LearningCertificateModal({
       return activeAvatarMeta.name;
     }
   });
+  const [schoolName, setSchoolName] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(schoolStorageKey) ?? '';
+    } catch {
+      return '';
+    }
+  });
   const [isDownloading, setIsDownloading] = useState(false);
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(storageKey);
       setChildName(saved && saved.trim() ? saved : activeAvatarMeta.name);
+      setSchoolName(window.localStorage.getItem(schoolStorageKey) ?? '');
     } catch {
       setChildName(activeAvatarMeta.name);
+      setSchoolName('');
     }
-  }, [activeAvatarMeta.name, storageKey]);
+  }, [activeAvatarMeta.name, schoolStorageKey, storageKey]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -127,9 +151,15 @@ export function LearningCertificateModal({
   );
   const formattedDate = useMemo(() => formatIndonesianDate(new Date()), []);
   const displayName = childName.trim() || activeAvatarMeta.name;
+  const displaySchool = schoolName.trim();
   const awardSubtitle = getCertificateTitle(
     unlockedIslands,
     activeProfile.totalStars,
+    levelInfo.level
+  );
+  const predikat = getCertificatePredikat(
+    activeProfile.totalStars,
+    activeProfile.completedSessionsCount,
     levelInfo.level
   );
 
@@ -139,6 +169,15 @@ export function LearningCertificateModal({
     setChildName(value);
     try {
       window.localStorage.setItem(storageKey, value);
+    } catch {
+      // ignore storage write failures
+    }
+  };
+
+  const handleSchoolChange = (value: string) => {
+    setSchoolName(value);
+    try {
+      window.localStorage.setItem(schoolStorageKey, value);
     } catch {
       // ignore storage write failures
     }
@@ -222,31 +261,40 @@ export function LearningCertificateModal({
       ctx.font = '700 26px Nunito, sans-serif';
       ctx.fillText('Diberikan dengan penuh kebanggaan kepada:', 800, 280);
 
-      // 4. Child Name Box
+      // 4. Child Name Box & Optional School/Class
       ctx.fillStyle = '#2563EB';
-      ctx.font = '900 72px Nunito, sans-serif';
-      ctx.fillText(displayName, 800, 366);
+      ctx.font = '900 70px Nunito, sans-serif';
+      ctx.fillText(displayName, 800, 356);
+
+      if (displaySchool) {
+        ctx.fillStyle = '#475569';
+        ctx.font = '800 24px Nunito, sans-serif';
+        ctx.fillText(displaySchool, 800, 398);
+      }
 
       // Decorative underline under name
       ctx.beginPath();
-      ctx.moveTo(460, 412);
-      ctx.lineTo(1140, 412);
+      ctx.moveTo(460, displaySchool ? 422 : 404);
+      ctx.lineTo(1140, displaySchool ? 422 : 404);
       ctx.lineWidth = 4;
       ctx.strokeStyle = '#E6CE82';
       ctx.stroke();
 
+      // Predikat Badge Pill
+      drawRoundedRect(ctx, 560, 438, 480, 42, 21);
+      ctx.fillStyle = '#EFFAF3';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#BBE7CE';
+      ctx.stroke();
+      ctx.fillStyle = '#15803D';
+      ctx.font = '900 21px Nunito, sans-serif';
+      ctx.fillText(`PREDIKAT: ${predikat.label.toUpperCase()}`, 800, 460);
+
       // Subtitle & Praise
       ctx.fillStyle = '#1E2B48';
-      ctx.font = '800 32px Nunito, sans-serif';
-      ctx.fillText(awardSubtitle, 800, 464);
-
-      ctx.fillStyle = '#5B6B84';
-      ctx.font = '700 24px Nunito, sans-serif';
-      ctx.fillText(
-        'Atas semangat belajar berhitung yang luar biasa, tekun, dan ceria setiap hari.',
-        800,
-        512
-      );
+      ctx.font = '800 28px Nunito, sans-serif';
+      ctx.fillText(awardSubtitle, 800, 514);
 
       // 5. Avatar Badge + Lala Mascot Showcase
       // Left circle: Child Avatar Emoji
@@ -341,11 +389,43 @@ export function LearningCertificateModal({
         ctx.fillText(item.label, x + cardW / 2, cardY + 96);
       });
 
-      // 7. Footer Signature & Date
+      // 7. Footer Signature, Official Seal Stamp & Date
       ctx.fillStyle = '#5B6B84';
       ctx.font = '700 22px Nunito, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(`Tanggal: ${formattedDate}`, 160, 956);
+
+      // Official Circular Seal Stamp (Center)
+      ctx.save();
+      ctx.translate(800, 956);
+      ctx.rotate(-0.08);
+      ctx.beginPath();
+      ctx.arc(0, 0, 62, 0, Math.PI * 2);
+      ctx.fillStyle = '#FEF6DC';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#D9A441';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 50, 0, Math.PI * 2);
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#B88218';
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#8A5E14';
+      ctx.font = '900 14px Nunito, sans-serif';
+      ctx.fillText('LENCANA RESMI', 0, -22);
+      ctx.fillStyle = '#15803D';
+      ctx.font = '900 18px Nunito, sans-serif';
+      ctx.fillText('★ LULUS ★', 0, 2);
+      ctx.fillStyle = '#8A5E14';
+      ctx.font = '800 12px Nunito, sans-serif';
+      ctx.fillText(predikat.shortStamp, 0, 24);
+      ctx.restore();
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#1E2B48';
@@ -409,27 +489,47 @@ export function LearningCertificateModal({
           </button>
         </div>
 
-        {/* Name Customizer + Actions (hidden on print) */}
-        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[#DCE6FA] bg-[#F7FAFF] p-3.5 sm:flex-row sm:items-end sm:justify-between print:hidden">
-          <div className="min-w-0 flex-1">
-            <label
-              htmlFor="certificate-child-name"
-              className="block text-[11px] font-extrabold text-[#5B6B84]"
-            >
-              Nama anak pada piagam (bisa diubah):
-            </label>
-            <input
-              id="certificate-child-name"
-              type="text"
-              maxLength={36}
-              value={childName}
-              onChange={(e) => handleNameChange(e.target.value)}
-              placeholder={activeAvatarMeta.name}
-              className="mt-1 min-h-[40px] w-full rounded-xl border border-[#C9D8F6] bg-white px-3 py-1.5 text-sm font-extrabold text-[#1E2B48] focus:border-[#3B66F5] focus:outline-none focus:ring-2 focus:ring-[#3B66F5]/30"
-            />
+        {/* Name & School Customizer + Actions (hidden on print) */}
+        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-[#DCE6FA] bg-[#F7FAFF] p-3.5 print:hidden">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label
+                htmlFor="certificate-child-name"
+                className="block text-[11px] font-extrabold text-[#5B6B84]"
+              >
+                Nama anak pada piagam:
+              </label>
+              <input
+                id="certificate-child-name"
+                type="text"
+                maxLength={36}
+                value={childName}
+                onChange={(e) => handleNameChange(e.target.value)}
+                placeholder={activeAvatarMeta.name}
+                className="mt-1 min-h-[40px] w-full rounded-xl border border-[#C9D8F6] bg-white px-3 py-1.5 text-sm font-extrabold text-[#1E2B48] focus:border-[#3B66F5] focus:outline-none focus:ring-2 focus:ring-[#3B66F5]/30"
+              />
+            </div>
+
+            <div className="min-w-0">
+              <label
+                htmlFor="certificate-school-name"
+                className="block text-[11px] font-extrabold text-[#5B6B84]"
+              >
+                Sekolah / Kelas (opsional):
+              </label>
+              <input
+                id="certificate-school-name"
+                type="text"
+                maxLength={44}
+                value={schoolName}
+                onChange={(e) => handleSchoolChange(e.target.value)}
+                placeholder="Contoh: SD Negeri 01 · Kelas 1A"
+                className="mt-1 min-h-[40px] w-full rounded-xl border border-[#C9D8F6] bg-white px-3 py-1.5 text-sm font-extrabold text-[#1E2B48] focus:border-[#3B66F5] focus:outline-none focus:ring-2 focus:ring-[#3B66F5]/30"
+              />
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
               onClick={handleDownloadPng}
@@ -484,13 +584,27 @@ export function LearningCertificateModal({
               Diberikan dengan penuh kebanggaan kepada:
             </p>
 
-            {/* Recipient Name */}
-            <p className="certificate-accent mx-auto mt-2.5 max-w-[90%] truncate border-b-2 border-[#E6CE82] pb-2 font-display text-3xl font-black sm:text-4xl">
-              {displayName}
-            </p>
+            {/* Recipient Name & Optional School/Class */}
+            <div className="mx-auto mt-2.5 max-w-[90%] border-b-2 border-[#E6CE82] pb-2">
+              <p className="certificate-accent truncate font-display text-3xl font-black sm:text-4xl">
+                {displayName}
+              </p>
+              {displaySchool && (
+                <p className="certificate-muted mt-0.5 truncate text-xs font-extrabold sm:text-sm">
+                  {displaySchool}
+                </p>
+              )}
+            </div>
+
+            {/* Predikat Capaian Pill */}
+            <div className="mt-3 flex justify-center">
+              <span className="certificate-stat-mint inline-flex items-center gap-1.5 rounded-full border border-[#BBE7CE] px-3.5 py-1 text-[11px] font-black uppercase tracking-wide text-[#15803D]">
+                <span>★ Predikat: {predikat.label}</span>
+              </span>
+            </div>
 
             {/* Award Subtitle */}
-            <p className="certificate-ink mt-3 text-sm font-black sm:text-base">
+            <p className="certificate-ink mt-2.5 text-sm font-black sm:text-base">
               {awardSubtitle}
             </p>
             <p className="certificate-muted mx-auto mt-1 max-w-[480px] text-xs font-semibold leading-relaxed">
@@ -566,9 +680,23 @@ export function LearningCertificateModal({
               </div>
             </div>
 
-            {/* Signature & Date */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#EDD8AD] pt-3.5 text-left text-[11px] font-bold">
+            {/* Signature, Stempel Lencana & Date */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EDD8AD] pt-3.5 text-left text-[11px] font-bold">
               <span className="certificate-muted">Tanggal: {formattedDate}</span>
+
+              <div
+                aria-label={`Stempel lencana resmi: Lulus dengan predikat ${predikat.label}`}
+                className="flex h-16 w-16 -rotate-6 flex-col items-center justify-center rounded-full border-2 border-[#D9A441] bg-[#FEF6DC] text-center shadow-2xs"
+              >
+                <span className="text-[7px] font-black tracking-wider text-[#8A5E14]">
+                  LENCANA RESMI
+                </span>
+                <span className="text-[10px] font-black text-[#15803D]">★ LULUS ★</span>
+                <span className="text-[7px] font-extrabold text-[#8A5E14]">
+                  {predikat.shortStamp}
+                </span>
+              </div>
+
               <span className="certificate-ink font-extrabold">
                 Lala · Sahabat Berhitung Petualangan Angka
               </span>

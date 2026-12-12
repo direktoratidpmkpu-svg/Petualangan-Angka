@@ -19,7 +19,12 @@ function scanLalaAudioClips(): string[] {
 }
 
 export default defineConfig(() => {
+  const buildId = String(Date.now());
+
   return {
+    define: {
+      __APP_BUILD_ID__: JSON.stringify(buildId),
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -94,8 +99,9 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          // Disabled in dev because vite-plugin-pwa's registerDevSW calls import.meta.hot.send() before Vite 8 HMR connects.
+          // Production builds (npm run build) still generate the full PWA service worker & manifest.
+          enabled: false,
         },
       }),
       {
@@ -129,6 +135,17 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+        },
+      },
+      {
+        name: 'emit-version-json',
+        apply: 'build',
+        generateBundle() {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'version.json',
+            source: JSON.stringify({buildId}),
+          });
         },
       },
     ],

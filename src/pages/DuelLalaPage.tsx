@@ -21,6 +21,7 @@ import { LalaMascot } from '../components/LalaMascot';
 import { LalaSoundtrackPill } from '../components/LalaSoundtrackPill';
 import { NewHighScoreBanner } from '../components/NewHighScoreBanner';
 import { NewIslandUnlockBanner } from '../components/NewIslandUnlockBanner';
+import { FullscreenTogglePill } from '../components/FullscreenTogglePill';
 import { ThemeTogglePill } from '../components/ThemeTogglePill';
 import { useSoundtrackIntensity } from '../utils/lalaSoundtrack';
 import {
@@ -489,6 +490,7 @@ export function DuelLalaPage() {
             <ColorThemePill compact />
             <LalaSoundtrackPill compact />
             <AmbientSoundPill compact />
+            <FullscreenTogglePill compact />
             <ThemeTogglePill compact />
           </div>
         </div>
@@ -1096,7 +1098,7 @@ export function DuelLalaPage() {
             </div>
 
             <div className="py-1">
-              <LalaMascot expression={lalaExpression} size={184} />
+              <LalaMascot expression={lalaExpression} celebrateKey={starBurstKey} size={184} />
             </div>
 
             <div className="w-full rounded-2xl border border-[#CBEED9] bg-[#EFFAF3] px-4 py-3 text-center">

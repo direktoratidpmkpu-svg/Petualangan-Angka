@@ -25,6 +25,7 @@ import {
   getLalaLevelInfo,
 } from '../constants/lalaXp';
 import { STICKER_BOOK_BY_ID, syncStickerBookWithProgress } from '../constants/stickers';
+import { recordDailyActivity } from '../lib/dailyActivity';
 import {
   createDefaultDailyPuzzleProgress,
   getPreviousDateKey,
@@ -96,6 +97,7 @@ interface ProgressContextValue {
     starsEarned?: number;
     totalQuestions?: number;
     isPerfectSession?: boolean;
+    correctAnswersCount?: number;
   }) => SessionXpGainResult;
   unlockSticker: (stickerId: string) => void;
   placeStickerInBook: (stickerId: string) => void;
@@ -370,6 +372,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
           ...profile,
           operationStats: nextStats,
           achievementStats: nextAchievementStats,
+          dailyActivity: recordDailyActivity(profile.dailyActivity),
           unlockedAchievementBadges: syncUnlockedAchievementBadges(
             profile.unlockedAchievementBadges,
             {
@@ -556,6 +559,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       starsEarned?: number;
       totalQuestions?: number;
       isPerfectSession?: boolean;
+      correctAnswersCount?: number;
     }): SessionXpGainResult => {
       const xpEarned = calculatePracticeSessionXp(options);
       const currentProfile = state.profiles[state.activeAvatarId];
@@ -563,6 +567,10 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       const previousLevel = getLalaLevelInfo(currentXp).level;
       const totalXp = currentXp + xpEarned;
       const newLevel = getLalaLevelInfo(totalXp).level;
+      const extraCorrect =
+        typeof options?.correctAnswersCount === 'number' && options.correctAnswersCount > 0
+          ? Math.floor(options.correctAnswersCount)
+          : 0;
 
       updateActiveProfile((profile) => {
         const nextCompleted = profile.completedSessionsCount + 1;
@@ -577,6 +585,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
           : 0;
         const nextAchievementStats = {
           ...prevAch,
+          totalCorrectAnswers: prevAch.totalCorrectAnswers + extraCorrect,
           currentPerfectSessionStreak: nextPerfectStreak,
           bestPerfectSessionStreak: Math.max(prevAch.bestPerfectSessionStreak, nextPerfectStreak),
         };
@@ -585,6 +594,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
           completedSessionsCount: nextCompleted,
           lalaXp: nextXp,
           achievementStats: nextAchievementStats,
+          dailyActivity: recordDailyActivity(profile.dailyActivity),
           unlockedAchievementBadges: syncUnlockedAchievementBadges(
             profile.unlockedAchievementBadges,
             {
@@ -823,6 +833,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
               rareAccessoryId,
             },
           },
+          dailyActivity: recordDailyActivity(profile.dailyActivity),
           achievementStats: nextAchievementStats,
           unlockedAchievementBadges: syncUnlockedAchievementBadges(
             profile.unlockedAchievementBadges,
@@ -922,6 +933,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
           }),
           duelBadges: mergedBadges,
           duelStats: nextDuelStats,
+          dailyActivity: recordDailyActivity(profile.dailyActivity),
           activeMiniMission: computeMiniMissionForStars(nextTotalStars),
         };
       });
@@ -1028,6 +1040,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
               ),
             },
           },
+          dailyActivity: recordDailyActivity(profile.dailyActivity),
           activeMiniMission: computeMiniMissionForStars(nextTotalStars),
         };
       });
@@ -1156,6 +1169,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
             fastestClearSeconds: nextFastest,
             targetClears: existingKilat.targetClears + (params.beatTargetTime ? 1 : 0),
           },
+          dailyActivity: recordDailyActivity(profile.dailyActivity),
           activeMiniMission: computeMiniMissionForStars(nextTotalStars),
         };
       });

@@ -1,12 +1,22 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { getColorThemeOption, isColorThemeId } from '../constants/themes';
+import {
+  evaluateSensorLux,
+  evaluateTimeBasedLight,
+  resolveAdaptiveOverlay,
+  subscribeToHardwareLightSensor,
+  type AdaptiveBrightnessMode,
+  type AmbientLightReading,
+} from '../lib/ambientLight';
 import type { ColorThemeId } from '../types/app';
 
 export type ThemePreference = 'auto' | 'day' | 'night';
 export type ResolvedTheme = 'day' | 'night';
+export type { AdaptiveBrightnessMode, AmbientLightReading };
 
 export const THEME_STORAGE_KEY = 'petualangan-angka:theme-pref:v1';
 export const PALETTE_STORAGE_KEY = 'petualangan-angka:palette:v1';
+export const ADAPTIVE_BRIGHTNESS_STORAGE_KEY = 'petualangan-angka:adaptive-brightness:v1';
 export const NIGHT_START_HOUR = 18;
 export const NIGHT_END_HOUR = 6;
 
@@ -40,6 +50,28 @@ function saveThemePreference(pref: ThemePreference): void {
   }
 }
 
+function loadAdaptiveBrightnessMode(): AdaptiveBrightnessMode {
+  if (typeof window === 'undefined') return 'auto';
+  try {
+    const raw = window.localStorage.getItem(ADAPTIVE_BRIGHTNESS_STORAGE_KEY);
+    if (raw === 'auto' || raw === 'gentle' || raw === 'off') {
+      return raw;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'auto';
+}
+
+function saveAdaptiveBrightnessMode(mode: AdaptiveBrightnessMode): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(ADAPTIVE_BRIGHTNESS_STORAGE_KEY, mode);
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
 function loadSavedPalette(): ColorThemeId {
   if (typeof window === 'undefined') return 'langit';
   try {
@@ -68,7 +100,11 @@ interface ThemeContextValue {
   isNight: boolean;
   isSystemNightHour: boolean;
   colorTheme: ColorThemeId;
+  adaptiveBrightnessMode: AdaptiveBrightnessMode;
+  lightReading: AmbientLightReading;
+  effectiveBrightnessPercent: number;
   setPreference: (next: ThemePreference) => void;
+  setAdaptiveBrightnessMode: (next: AdaptiveBrightnessMode) => void;
   toggleQuickTheme: () => void;
   syncColorTheme: (next: ColorThemeId) => void;
 }
@@ -78,13 +114,22 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() => loadThemePreference());
   const [colorTheme, setColorThemeState] = useState<ColorThemeId>(() => loadSavedPalette());
+  const [adaptiveBrightnessMode, setAdaptiveBrightnessModeState] =
+    useState<AdaptiveBrightnessMode>(() => loadAdaptiveBrightnessMode());
   const [isSystemNightHour, setIsSystemNightHour] = useState<boolean>(() => isNightTime());
+  const [timeReading, setTimeReading] = useState<AmbientLightReading>(() =>
+    evaluateTimeBasedLight()
+  );
+  const [sensorReading, setSensorReading] = useState<AmbientLightReading | null>(null);
+  const lastSensorSuggestedThemeRef = useRef<ResolvedTheme | undefined>(undefined);
   const hasMountedRef = useRef(false);
 
   // Re-check local clock every minute and whenever the tab becomes visible again
   useEffect(() => {
     const checkClock = () => {
-      setIsSystemNightHour(isNightTime());
+      const now = new Date();
+      setIsSystemNightHour(isNightTime(now));
+      setTimeReading(evaluateTimeBasedLight(now));
     };
 
     checkClock();
@@ -101,9 +146,40 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Optionally listen to hardware AmbientLightSensor (when device & browser allow it)
+  useEffect(() => {
+    return subscribeToHardwareLightSensor((lux) => {
+      const next = evaluateSensorLux(lux, lastSensorSuggestedThemeRef.current);
+      lastSensorSuggestedThemeRef.current = next.suggestedTheme;
+      setSensorReading((prev) => {
+        if (
+          prev &&
+          prev.phase === next.phase &&
+          prev.suggestedTheme === next.suggestedTheme &&
+          Math.abs(prev.brightnessPercent - next.brightnessPercent) < 2
+        ) {
+          return prev;
+        }
+        return next;
+      });
+    });
+  }, []);
+
+  const lightReading = sensorReading ?? timeReading;
+
   const resolvedTheme: ResolvedTheme =
-    preference === 'auto' ? (isSystemNightHour ? 'night' : 'day') : preference;
+    preference === 'auto' ? lightReading.suggestedTheme : preference;
   const isNight = resolvedTheme === 'night';
+
+  const overlay = useMemo(
+    () =>
+      resolveAdaptiveOverlay({
+        mode: adaptiveBrightnessMode,
+        reading: lightReading,
+        resolvedTheme,
+      }),
+    [adaptiveBrightnessMode, lightReading, resolvedTheme]
+  );
 
   // Apply data-theme, data-palette, colorScheme, and mobile theme-color meta cleanly,
   // with a smooth cross-fade transition whenever day/night or color palette changes
@@ -125,6 +201,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     root.dataset.theme = resolvedTheme;
     root.dataset.palette = colorTheme;
+    root.dataset.lightPhase = lightReading.phase;
     root.style.colorScheme = usesDarkSurface ? 'dark' : 'light';
 
     const metaThemeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -137,11 +214,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         window.clearTimeout(transitionTimer);
       }
     };
-  }, [resolvedTheme, isNight, colorTheme]);
+  }, [resolvedTheme, isNight, colorTheme, lightReading.phase]);
 
   const setPreference = useCallback((next: ThemePreference) => {
     setPreferenceState(next);
     saveThemePreference(next);
+  }, []);
+
+  const setAdaptiveBrightnessMode = useCallback((next: AdaptiveBrightnessMode) => {
+    setAdaptiveBrightnessModeState(next);
+    saveAdaptiveBrightnessMode(next);
   }, []);
 
   const syncColorTheme = useCallback((next: ColorThemeId) => {
@@ -151,20 +233,24 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   /**
    * Smart 1-tap toggle: switches immediately between Mode Siang and Mode Malam,
-   * and returns to 'auto' automatically when switching back to the clock's natural mode.
+   * and returns to 'auto' automatically when switching back to the detected ambient mode.
    */
   const toggleQuickTheme = useCallback(() => {
-    const currentlyNightHour = isNightTime();
-    setIsSystemNightHour(currentlyNightHour);
+    const now = new Date();
+    const freshTimeReading = evaluateTimeBasedLight(now);
+    setIsSystemNightHour(isNightTime(now));
+    setTimeReading(freshTimeReading);
+
+    const naturalTheme = (sensorReading ?? freshTimeReading).suggestedTheme;
 
     if (resolvedTheme === 'day') {
-      const next: ThemePreference = currentlyNightHour ? 'auto' : 'night';
+      const next: ThemePreference = naturalTheme === 'night' ? 'auto' : 'night';
       setPreference(next);
     } else {
-      const next: ThemePreference = !currentlyNightHour ? 'auto' : 'day';
+      const next: ThemePreference = naturalTheme === 'day' ? 'auto' : 'day';
       setPreference(next);
     }
-  }, [resolvedTheme, setPreference]);
+  }, [resolvedTheme, sensorReading, setPreference]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
@@ -173,7 +259,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       isNight,
       isSystemNightHour,
       colorTheme,
+      adaptiveBrightnessMode,
+      lightReading,
+      effectiveBrightnessPercent: overlay.brightnessPercent,
       setPreference,
+      setAdaptiveBrightnessMode,
       toggleQuickTheme,
       syncColorTheme,
     }),
@@ -183,13 +273,40 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       isNight,
       isSystemNightHour,
       colorTheme,
+      adaptiveBrightnessMode,
+      lightReading,
+      overlay.brightnessPercent,
       setPreference,
+      setAdaptiveBrightnessMode,
       toggleQuickTheme,
       syncColorTheme,
     ]
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>
+      {children}
+
+      {/* Lapisan penyesuaian kecerahan & cahaya hangat ramah mata (non-interaktif & tidak memengaruhi cetak) */}
+      <div
+        aria-hidden="true"
+        data-adaptive-brightness={adaptiveBrightnessMode}
+        className="pointer-events-none fixed inset-0 z-[9999] transition-opacity duration-700 ease-out print:hidden"
+        style={{
+          backgroundColor: '#080C18',
+          opacity: overlay.dimOpacity,
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[9999] mix-blend-multiply transition-opacity duration-700 ease-out print:hidden"
+        style={{
+          backgroundColor: '#FFB25C',
+          opacity: overlay.warmTintOpacity,
+        }}
+      />
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme(): ThemeContextValue {

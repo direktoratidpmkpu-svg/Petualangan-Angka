@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, BookmarkCheck, Images, Swords, Timer, Zap } from 'lucide-react';
+import { ArrowRight, BookOpen, BookmarkCheck, Clock, Images, Shield, Swords, Timer, Zap } from 'lucide-react';
 import { DUEL_BADGE_BY_ID, DUEL_BADGES } from '../constants/duel';
 import { useProgress } from '../context/ProgressContext';
 import { AppLink } from '../context/RouterContext';
@@ -88,6 +88,41 @@ export function ModeCards({ menuMode = 'lengkap', onOpenFullMenu }: ModeCardsPro
         </p>
       </div>
 
+      {/* Kartu Pembuka Fundamental: Mengenal Angka 1-20, Pasangkan & Nilai Tempat */}
+      <article className="mb-5 flex flex-col justify-between gap-4 rounded-[24px] border border-[#BBE7CE] bg-[#EFFAF3] p-6 shadow-[0_5px_0_0_#D1FAE5] transition-transform duration-150 hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-7">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#CBEED9] bg-white text-[#15803D] shadow-2xs"
+            >
+              <BookOpen className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-xl font-extrabold text-[#1E2B48] sm:text-[1.35rem]">
+                Mengenal Angka &amp; Nilai Tempat
+              </h2>
+              <p className="text-xs font-bold text-[#15803D]">
+                Dasar SD Kelas 1 · 1–20, Pasangkan Gambar 1–10 &amp; Puluhan–Satuan
+              </p>
+            </div>
+          </div>
+          <p className="mt-2.5 text-sm font-semibold leading-relaxed text-[#5B6B84] sm:text-[15px]">
+            Kenali angka 1–20 dengan suara Lala, lihat animasi konsep penjumlahan, pasangkan gambar
+            ke kotak angka, lalu latih membaca bilangan &amp; nilai tempat.
+          </p>
+        </div>
+
+        <div className="shrink-0">
+          <AppLink
+            to="/mengenal-angka"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[#15803D] px-5 py-2.5 text-sm font-extrabold text-white shadow-xs transition-all duration-150 hover:bg-[#166534] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:ring-offset-2 whitespace-nowrap"
+          >
+            Buka Ruang Belajar →
+          </AppLink>
+        </div>
+      </article>
+
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {MODE_CARDS.map((card) => {
           const pending = activeProfile.pendingSessions[card.mode];
@@ -146,6 +181,41 @@ export function ModeCards({ menuMode = 'lengkap', onOpenFullMenu }: ModeCardsPro
         })}
       </div>
 
+      {/* Kartu Fundamental: Mengenal Waktu (Membaca & Mengatur Jam Bersama Lala) */}
+      <article className="mt-5 flex flex-col justify-between gap-4 rounded-[24px] border border-[#C9D8F6] bg-[#EFF6FF] p-6 shadow-[0_5px_0_0_#D8E4FA] transition-transform duration-150 hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-7">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#DCE6FA] bg-white text-[#3B66F5] shadow-2xs"
+            >
+              <Clock className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-xl font-extrabold text-[#1E2B48] sm:text-[1.35rem]">
+                Mengenal Waktu
+              </h2>
+              <p className="text-xs font-bold text-[#3B66F5]">
+                SD Kelas 1–2 · Baca Jam, Setengah Jam &amp; Atur Jarum Jam
+              </p>
+            </div>
+          </div>
+          <p className="mt-2.5 text-sm font-semibold leading-relaxed text-[#5B6B84] sm:text-[15px]">
+            Putar jarum jam interaktif, ikuti jadwal pagi hingga malam bersama Lala, lalu jawab
+            kuis membaca dan mengatur jam tanpa batas waktu.
+          </p>
+        </div>
+
+        <div className="shrink-0">
+          <AppLink
+            to="/mengenal-waktu"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[#3B66F5] px-5 py-2.5 text-sm font-extrabold text-white shadow-xs transition-all duration-150 hover:bg-[#2B54DC] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B66F5] focus-visible:ring-offset-2 whitespace-nowrap"
+          >
+            Mulai Belajar Jam →
+          </AppLink>
+        </div>
+      </article>
+
       {menuMode === 'simpel' ? (
         <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-[#DCE6FA] pt-5 sm:flex-row sm:items-center">
           <div>
@@ -153,7 +223,7 @@ export function ModeCards({ menuMode = 'lengkap', onOpenFullMenu }: ModeCardsPro
               Siap mencoba tantangan &amp; hadiah lainnya?
             </p>
             <p className="mt-0.5 text-xs font-semibold text-[#5B6B84]">
-              Teka-teki Harian · Duel Lala · Tantangan Waktu · Tebak Gambar · Mode Kilat · Peta &amp; Papan Rekor
+              Misi Penjaga Angka · Teka-teki Harian · Duel Lala · Tantangan Waktu · Tebak Gambar · Mode Kilat · Peta &amp; Papan Rekor
             </p>
           </div>
           {onOpenFullMenu && (
@@ -390,6 +460,41 @@ export function ModeCards({ menuMode = 'lengkap', onOpenFullMenu }: ModeCardsPro
           </div>
         </article>
             </div>
+
+            {/* Kartu Misi Penjaga Angka (Final Boss Ramah Anak) */}
+            <article className="mt-5 flex flex-col justify-between gap-4 rounded-[24px] border border-[#E6CE82] bg-[#FEF6DC] p-6 shadow-[0_5px_0_0_#EFE0BF] transition-transform duration-150 hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-7">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E6CE82] bg-white text-[#9A6316] shadow-2xs"
+                  >
+                    <Shield className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h2 className="text-xl font-extrabold text-[#1E2B48] sm:text-[1.35rem]">
+                      Misi Penjaga Angka
+                    </h2>
+                    <p className="text-xs font-bold text-[#8A5E14]">
+                      Final Boss Ramah Anak · Bar HP · Tanpa Batas Waktu
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-2.5 text-sm font-semibold leading-relaxed text-[#5B6B84] sm:text-[15px]">
+                  Jawab 6 soal tambah, kurang, dan nilai tempat dengan tenang untuk menurunkan
+                  perisai HP Penjaga Angka dan membuka gerbang kastil!
+                </p>
+              </div>
+
+              <div className="shrink-0">
+                <AppLink
+                  to="/penjaga-angka"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-[#9A6316] px-5 py-2.5 text-sm font-extrabold text-white shadow-xs transition-all duration-150 hover:bg-[#825210] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6316] focus-visible:ring-offset-2 whitespace-nowrap"
+                >
+                  Tantang Penjaga Angka →
+                </AppLink>
+              </div>
+            </article>
           </div>
         </>
       )}

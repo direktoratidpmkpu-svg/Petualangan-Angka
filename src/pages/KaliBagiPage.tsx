@@ -17,6 +17,9 @@ import { NewHighScoreBanner } from '../components/NewHighScoreBanner';
 import { NewIslandUnlockBanner } from '../components/NewIslandUnlockBanner';
 import { ParentGateCard } from '../components/ParentGateCard';
 import { StarMapPanel } from '../components/StarMapPanel';
+import { FullscreenTogglePill } from '../components/FullscreenTogglePill';
+import { LalaCornerGuide } from '../components/LalaCornerGuide';
+import { MasteryStatusCard, type MasteryTopicEntry } from '../components/MasteryStatusCard';
 import { ThemeTogglePill } from '../components/ThemeTogglePill';
 import {
   DIFFICULTY_STEP_META,
@@ -114,6 +117,7 @@ interface CompletedSummary {
   newlyUnlockedIds: string[];
   xpGain: SessionXpGainResult;
   timeRecordResult?: OperationTimeRecordResult | null;
+  masteryTopics: MasteryTopicEntry[];
 }
 
 function parseSavedPayload(pending: PendingSession | null): KaliBagiSessionPayload | null {
@@ -205,6 +209,13 @@ export function KaliBagiPage() {
   const [phase, setPhase] = useState<Phase>('ready');
   const [session, setSession] = useState<KaliBagiSessionPayload | null>(null);
   const [completedSummary, setCompletedSummary] = useState<CompletedSummary | null>(null);
+  const sessionMasteryRef = useRef<{
+    kali: { firstTry: number; total: number };
+    bagi: { firstTry: number; total: number };
+  }>({
+    kali: { firstTry: 0, total: 0 },
+    bagi: { firstTry: 0, total: 0 },
+  });
   const [confettiKey, setConfettiKey] = useState(0);
   const [starBurstKey, setStarBurstKey] = useState(0);
   const [parentGateTrigger, setParentGateTrigger] = useState(0);
@@ -291,6 +302,10 @@ export function KaliBagiPage() {
 
       audioManager.stopAll();
       sessionStartMsRef.current = Date.now();
+      sessionMasteryRef.current = {
+        kali: { firstTry: 0, total: 0 },
+        bagi: { firstTry: 0, total: 0 },
+      };
       setSubMode(targetMode);
       setQuestionStyle(targetStyle);
       setSession(initialSession);
@@ -375,6 +390,10 @@ export function KaliBagiPage() {
 
     if (choice === currentQuestion.answer) {
       const isFirstTry = session.wrongChoices.length === 0;
+      sessionMasteryRef.current[opCategory].total += 1;
+      if (isFirstTry) {
+        sessionMasteryRef.current[opCategory].firstTry += 1;
+      }
       recordOperationResult(opCategory, isFirstTry);
       if (isFirstTry) {
         recordLearningLog({
@@ -493,6 +512,22 @@ export function KaliBagiPage() {
       }
       sessionStartMsRef.current = null;
 
+      const mRef = sessionMasteryRef.current;
+      const masteryTopics: MasteryTopicEntry[] = [
+        {
+          id: 'kali',
+          label: 'Perkalian (×)',
+          firstTryCorrect: mRef.kali.firstTry,
+          total: mRef.kali.total,
+        },
+        {
+          id: 'bagi',
+          label: 'Pembagian (÷)',
+          firstTryCorrect: mRef.bagi.firstTry,
+          total: mRef.bagi.total,
+        },
+      ];
+
       setCompletedSummary({
         subMode: session.subMode,
         totalQuestions: session.questions.length,
@@ -502,6 +537,7 @@ export function KaliBagiPage() {
         newlyUnlockedIds,
         xpGain,
         timeRecordResult,
+        masteryTopics,
       });
       clearPendingSession('kali-bagi');
       setSession(null);
@@ -711,6 +747,7 @@ export function KaliBagiPage() {
             <ColorThemePill compact />
             <LalaSoundtrackPill compact />
             <AmbientSoundPill compact />
+            <FullscreenTogglePill compact />
             <ThemeTogglePill compact />
           </div>
         </div>
@@ -1254,6 +1291,13 @@ export function KaliBagiPage() {
                   {/* Rekor Waktu Terbaik per Kategori Operasi */}
                   <NewHighScoreBanner result={completedSummary.timeRecordResult ?? null} />
 
+                  {/* Status Penguasaan Materi (Lulus / Perlu Latihan) */}
+                  <MasteryStatusCard
+                    topics={completedSummary.masteryTopics}
+                    onRetryLabel="Ulangi Latihan Ini"
+                    onRetry={() => startFreshSession(completedSummary.subMode, questionStyle)}
+                  />
+
                   {/* Pulau Baru di Peta Petualangan Lala */}
                   <NewIslandUnlockBanner
                     completedSessionsCount={activeProfile.completedSessionsCount}
@@ -1363,7 +1407,7 @@ export function KaliBagiPage() {
               aria-label="Sapa Lala untuk mendengar suaranya"
               className="rounded-3xl pt-1 transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6316] cursor-pointer"
             >
-              <LalaMascot expression={lalaExpression} size={176} />
+              <LalaMascot expression={lalaExpression} celebrateKey={starBurstKey} size={176} />
             </button>
 
             {/* 3. Label kapsul "Lala si teman hitung" */}
@@ -1386,6 +1430,33 @@ export function KaliBagiPage() {
           Belajar bersama Lala <span aria-hidden="true" className="mx-1.5">·</span> Tanpa batas waktu
         </div>
       </footer>
+
+      {!isExploreMode && phase === 'playing' && session && currentQuestion && (
+        <LalaCornerGuide
+          questionId={currentQuestion.id}
+          wrongCount={session.wrongChoices.length}
+          answered={session.answeredCorrectly}
+          problem={
+            currentQuestion.operator === '×'
+              ? {
+                  kind: 'kali',
+                  groups: currentQuestion.groups,
+                  perGroup: currentQuestion.perGroup,
+                  total: currentQuestion.total,
+                  emoji: currentQuestion.itemEmoji,
+                  itemName: currentQuestion.itemName,
+                }
+              : {
+                  kind: 'bagi',
+                  total: currentQuestion.total,
+                  baskets: currentQuestion.groups,
+                  perBasket: currentQuestion.perGroup,
+                  emoji: currentQuestion.itemEmoji,
+                  itemName: currentQuestion.itemName,
+                }
+          }
+        />
+      )}
     </div>
   );
 }

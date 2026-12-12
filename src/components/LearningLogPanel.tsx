@@ -13,8 +13,10 @@ interface LearningLogPanelProps {
 }
 
 const MODE_LABELS: Record<LearningLogMode, string> = {
+  'mengenal-angka': 'Mengenal Angka',
   'tambah-kurang': 'Tambah & Kurang',
   'kali-bagi': 'Kali & Bagi',
+  'penjaga-angka': 'Penjaga Angka',
   'duel-lala': 'Duel Lala',
   'tantangan-waktu': 'Tantangan Waktu',
   'tebak-gambar': 'Tebak Gambar',

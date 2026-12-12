@@ -24,6 +24,7 @@ import { LalaMascot } from '../components/LalaMascot';
 import { LalaSoundtrackPill } from '../components/LalaSoundtrackPill';
 import { NewHighScoreBanner } from '../components/NewHighScoreBanner';
 import { NewIslandUnlockBanner } from '../components/NewIslandUnlockBanner';
+import { FullscreenTogglePill } from '../components/FullscreenTogglePill';
 import { ThemeTogglePill } from '../components/ThemeTogglePill';
 import { useSoundtrackIntensity } from '../utils/lalaSoundtrack';
 import {
@@ -576,6 +577,7 @@ export function ModeKilatPage() {
             <ColorThemePill compact />
             <LalaSoundtrackPill compact />
             <AmbientSoundPill compact />
+            <FullscreenTogglePill compact />
             <ThemeTogglePill compact />
 
             <button
@@ -649,7 +651,7 @@ export function ModeKilatPage() {
           className="flex items-center gap-3.5 rounded-[22px] border border-[#DCE6FA] bg-white px-4 py-3 shadow-2xs sm:gap-4 sm:px-5 sm:py-3.5"
         >
           <div className="shrink-0">
-            <LalaMascot expression={lalaExpression} size={74} />
+            <LalaMascot expression={lalaExpression} celebrateKey={starBurstKey} size={74} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-extrabold text-[#15803D]">Lala · Pemandu Kilat</p>

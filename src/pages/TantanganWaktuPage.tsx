@@ -19,6 +19,7 @@ import { LalaExplanationCard } from '../components/LalaExplanationCard';
 import { LalaMascot } from '../components/LalaMascot';
 import { LalaSoundtrackPill } from '../components/LalaSoundtrackPill';
 import { NewIslandUnlockBanner } from '../components/NewIslandUnlockBanner';
+import { FullscreenTogglePill } from '../components/FullscreenTogglePill';
 import { ThemeTogglePill } from '../components/ThemeTogglePill';
 import { useSoundtrackIntensity } from '../utils/lalaSoundtrack';
 import {
@@ -530,6 +531,7 @@ export function TantanganWaktuPage() {
             <ColorThemePill compact />
             <LalaSoundtrackPill compact />
             <AmbientSoundPill compact />
+            <FullscreenTogglePill compact />
             <ThemeTogglePill compact />
           </div>
         </div>
@@ -1123,7 +1125,7 @@ export function TantanganWaktuPage() {
             </div>
 
             <div className="py-1">
-              <LalaMascot expression={lalaExpression} size={184} />
+              <LalaMascot expression={lalaExpression} celebrateKey={starBurstKey} size={184} />
             </div>
 
             <div className="w-full rounded-2xl border border-[#C9D8F6] bg-[#F3F7FF] px-4 py-3 text-center">

@@ -22,6 +22,7 @@ import { DUEL_BADGE_BY_ID } from '../constants/duel';
 import { getLalaLevelInfo } from '../constants/lalaXp';
 import { STICKER_BOOK_BY_ID, syncStickerBookWithProgress } from '../constants/stickers';
 import { isColorThemeId } from '../constants/themes';
+import { createDefaultDailyActivity, seedDailyActivityFromLegacy } from './dailyActivity';
 import { createDefaultDailyPuzzleProgress } from './dailyPuzzleGenerator';
 import type {
   AppStorageState,
@@ -29,6 +30,7 @@ import type {
   AvatarProgress,
   AvatarWardrobeState,
   CompanionSettings,
+  DailyActivityStats,
   DailyPuzzleProgress,
   GameMode,
   LearningLogEntry,
@@ -203,8 +205,10 @@ function sanitizeOperationStats(raw: unknown): OperationStats {
 }
 
 const VALID_LOG_MODES: readonly LearningLogMode[] = [
+  'mengenal-angka',
   'tambah-kurang',
   'kali-bagi',
+  'penjaga-angka',
   'duel-lala',
   'tantangan-waktu',
   'tebak-gambar',
@@ -342,8 +346,10 @@ function sanitizeLearningLog(raw: unknown): LearningLogEntry[] {
   if (!Array.isArray(raw)) return [];
   const validOps: readonly OperationCategory[] = ['tambah', 'kurang', 'kali', 'bagi'];
   const validModes: readonly LearningLogMode[] = [
+    'mengenal-angka',
     'tambah-kurang',
     'kali-bagi',
+    'penjaga-angka',
     'duel-lala',
     'tantangan-waktu',
     'tebak-gambar',
@@ -505,6 +511,62 @@ function sanitizeDailyPuzzle(raw: unknown): DailyPuzzleProgress {
     totalSolved,
     streakDays,
     lastReward,
+  };
+}
+
+function sanitizeDailyActivity(
+  raw: unknown,
+  dailyPuzzle: DailyPuzzleProgress
+): DailyActivityStats {
+  if (!isRecord(raw)) {
+    return seedDailyActivityFromLegacy(dailyPuzzle);
+  }
+
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  const lastActiveDate =
+    typeof raw.lastActiveDate === 'string' && datePattern.test(raw.lastActiveDate)
+      ? raw.lastActiveDate
+      : null;
+
+  const currentStreakDays =
+    typeof raw.currentStreakDays === 'number' &&
+    Number.isFinite(raw.currentStreakDays) &&
+    raw.currentStreakDays >= 0
+      ? Math.floor(raw.currentStreakDays)
+      : 0;
+
+  const bestStreakDays = Math.max(
+    currentStreakDays,
+    typeof raw.bestStreakDays === 'number' &&
+      Number.isFinite(raw.bestStreakDays) &&
+      raw.bestStreakDays >= 0
+      ? Math.floor(raw.bestStreakDays)
+      : 0
+  );
+
+  const dateSet = new Set<string>();
+  if (Array.isArray(raw.recentActiveDates)) {
+    for (const item of raw.recentActiveDates) {
+      if (typeof item === 'string' && datePattern.test(item)) {
+        dateSet.add(item);
+      }
+    }
+  }
+  if (lastActiveDate) {
+    dateSet.add(lastActiveDate);
+  }
+
+  const recentActiveDates = Array.from(dateSet).sort().slice(-30);
+
+  if (!lastActiveDate && recentActiveDates.length === 0) {
+    return createDefaultDailyActivity();
+  }
+
+  return {
+    lastActiveDate: lastActiveDate ?? recentActiveDates[recentActiveDates.length - 1] ?? null,
+    currentStreakDays,
+    bestStreakDays,
+    recentActiveDates,
   };
 }
 
@@ -679,6 +741,8 @@ function sanitizeAvatarProgress(avatarId: AvatarId, raw: unknown): AvatarProgres
     operationStats,
   });
 
+  const sanitizedDailyPuzzle = sanitizeDailyPuzzle(raw.dailyPuzzle);
+
   return {
     avatarId,
     totalStars,
@@ -693,7 +757,8 @@ function sanitizeAvatarProgress(avatarId: AvatarId, raw: unknown): AvatarProgres
       operationStats,
     }),
     avatarWardrobe: sanitizeAvatarWardrobe(raw.avatarWardrobe),
-    dailyPuzzle: sanitizeDailyPuzzle(raw.dailyPuzzle),
+    dailyPuzzle: sanitizedDailyPuzzle,
+    dailyActivity: sanitizeDailyActivity(raw.dailyActivity, sanitizedDailyPuzzle),
     duelBadges: Array.from(duelBadgesSet),
     duelStats: {
       totalDuels,

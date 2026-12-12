@@ -10,7 +10,9 @@ import {
   Music,
   RotateCcw,
   ShieldCheck,
+  Sparkles,
   Sun,
+  SunDim,
   Upload,
   Volume2,
   VolumeX,
@@ -27,7 +29,11 @@ import {
 } from '../constants/avatars';
 import { COLOR_THEME_OPTIONS } from '../constants/themes';
 import { useProgress } from '../context/ProgressContext';
-import { useTheme, type ThemePreference } from '../context/ThemeContext';
+import {
+  useTheme,
+  type AdaptiveBrightnessMode,
+  type ThemePreference,
+} from '../context/ThemeContext';
 import {
   exportStorageStateJson,
   parseAndValidateImportJson,
@@ -62,7 +68,11 @@ export function ParentalGateModal({ isOpen, onClose }: ParentalGateModalProps) {
   const {
     preference: themePreference,
     isNight,
+    adaptiveBrightnessMode,
+    lightReading,
+    effectiveBrightnessPercent,
     setPreference: setThemePreference,
+    setAdaptiveBrightnessMode,
   } = useTheme();
 
   const [isUnlocked, setIsUnlocked] = useState(false);
@@ -792,7 +802,7 @@ export function ParentalGateModal({ isOpen, onClose }: ParentalGateModalProps) {
                   >
                     {(
                       [
-                        { id: 'auto', label: 'Otomatis (≥ 18.00)', icon: Clock },
+                        { id: 'auto', label: 'Otomatis (Cahaya & Jam)', icon: Clock },
                         { id: 'day', label: 'Siang', icon: Sun },
                         { id: 'night', label: 'Malam', icon: Moon },
                       ] as { id: ThemePreference; label: string; icon: typeof Clock }[]
@@ -817,6 +827,61 @@ export function ParentalGateModal({ isOpen, onClose }: ParentalGateModalProps) {
                       );
                     })}
                   </div>
+                </div>
+
+                {/* Penyesuaian kecerahan dinamis ramah mata (sensor cahaya / waktu lokal) */}
+                <div className="sm:col-span-2 border-t border-[#E6EEF8] pt-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="block text-xs font-extrabold text-[#1E2B48]">
+                      Kecerahan ramah mata (malam hari)
+                    </span>
+                    <span className="text-[11px] font-bold text-[#5B6B84] tabular-nums">
+                      {adaptiveBrightnessMode === 'off'
+                        ? 'Kecerahan penuh 100%'
+                        : `${lightReading.label} · ${effectiveBrightnessPercent}%`}
+                    </span>
+                  </div>
+                  <div
+                    role="group"
+                    aria-label="Pilih penyesuaian kecerahan layar"
+                    className="mt-2 flex flex-wrap gap-2"
+                  >
+                    {(
+                      [
+                        { id: 'auto', label: 'Otomatis (Sensor & Waktu)', icon: Sparkles },
+                        { id: 'gentle', label: 'Redup Lembut', icon: SunDim },
+                        { id: 'off', label: 'Cerah 100%', icon: Sun },
+                      ] as {
+                        id: AdaptiveBrightnessMode;
+                        label: string;
+                        icon: typeof Sparkles;
+                      }[]
+                    ).map((opt) => {
+                      const active = adaptiveBrightnessMode === opt.id;
+                      const Icon = opt.icon;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setAdaptiveBrightnessMode(opt.id)}
+                          aria-pressed={active}
+                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-extrabold transition-colors touch-manipulation cursor-pointer whitespace-nowrap ${
+                            active
+                              ? 'border-[#3B66F5] bg-[#3B66F5] text-white shadow-2xs'
+                              : 'border-slate-200 bg-white text-[#1E2B48] hover:border-[#93B4F7]'
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-[11px] font-semibold text-[#5B6B84]">
+                    {lightReading.source === 'sensor'
+                      ? 'Perangkat ini mendukung sensor cahaya ruangan untuk melembutkan layar secara otomatis.'
+                      : 'Menggunakan jadwal cahaya sore hingga malam lokal agar layar tidak menyilaukan mata anak.'}
+                  </p>
                 </div>
 
                 {/* Tema warna aplikasi (per avatar) */}
